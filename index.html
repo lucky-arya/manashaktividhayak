@@ -454,6 +454,7 @@
     /* Section Styles */
     section {
       padding: 5rem 1.5rem;
+      scroll-margin-top: 2rem;
     }
 
     .section-container {
@@ -750,12 +751,14 @@
     }
 
     .problem-cards {
-      display: grid;
-      grid-template-columns: 1fr;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 1.5rem;
     }
 
     .problem-card {
+      width: 100%;
       padding: 1.5rem;
       border-radius: 1rem;
       cursor: pointer;
@@ -1068,33 +1071,42 @@
     .modal-content {
       background-color: #ffffff;
       border-radius: 1.5rem;
-      padding: 2.5rem;
+      padding: 0;
       max-width: 95%;
       width: 100%;
       max-height: 90vh;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       position: relative;
       border: 4px solid #8b5cf6;
     }
 
+    .modal-scroll-area {
+      padding: 2.5rem;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
     /* Custom scrollbar for modal */
-    .modal-content::-webkit-scrollbar {
+    .modal-scroll-area::-webkit-scrollbar {
       width: 10px;
     }
 
-    .modal-content::-webkit-scrollbar-track {
+    .modal-scroll-area::-webkit-scrollbar-track {
       background: #f3f4f6;
       border-radius: 5px;
       margin: 10px 0;
     }
 
-    .modal-content::-webkit-scrollbar-thumb {
+    .modal-scroll-area::-webkit-scrollbar-thumb {
       background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%);
       border-radius: 5px;
       border: 2px solid #ffffff;
     }
 
-    .modal-content::-webkit-scrollbar-thumb:hover {
+    .modal-scroll-area::-webkit-scrollbar-thumb:hover {
       background: linear-gradient(135deg, #ea580c 0%, #db2777 50%, #7c3aed 100%);
       box-shadow: 0 0 6px rgba(139, 92, 246, 0.4);
     }
@@ -1107,18 +1119,23 @@
 
     .modal-close {
       position: absolute;
-      top: 20px;
-      right: 20px;
+      top: 18px;
+      right: 24px;
       background: #8b5cf6;
       color: #ffffff;
-      border: none;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       width: 40px;
       height: 40px;
       border-radius: 50%;
       font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       font-weight: bold;
-      z-index: 10;
+      z-index: 20;
       transition: all 0.3s ease;
     }
 
@@ -1131,6 +1148,7 @@
       display: flex;
       gap: 0.75rem;
       margin-bottom: 1.5rem;
+      padding-right: 3rem;
     }
 
     .modal-badge {
@@ -1193,8 +1211,8 @@
         font-size: 1.875rem;
       }
 
-      .problem-cards {
-        grid-template-columns: repeat(2, 1fr);
+      .problem-card {
+        width: calc(50% - 0.75rem);
       }
 
       .footer-grid {
@@ -1941,8 +1959,10 @@
     <!-- Modal -->
     <div id="modal" class="modal">
       <div class="modal-content">
-        <button class="modal-close" id="modalClose">×</button>
-        <div id="modalBody"></div>
+        <button class="modal-close" id="modalClose" aria-label="Close modal">×</button>
+        <div class="modal-scroll-area" id="modalScrollArea">
+          <div id="modalBody"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2074,32 +2094,288 @@
         participationType: "Solo/Team",
         title: "Hackathon",
         description:
-          "1. Software: 24-Hour Hackathon, 2. Hardware: Robotics Challenge & Showcase, 3. STEAM Product Display",
+          "1. Software: 48-Hour Online Hackathon, 2. Hardware: Robotics Challenge & Showcase, 3. STEAM Product Display",
         difficulty: "Hard",
         details: {
           statement:
-            "Explore 3 exciting tracks: 24-Hour Software Hackathon, Hardware Robotics Challenge, and STEAM Product Display.",
+            "Explore 3 exciting tracks: 48-Hour Online Software Hackathon, Hardware Robotics Challenge, and STEAM Product Display.",
           problemStatements: [
             {
-              title: "1. Software: 24-Hour Hackathon",
+              title: "1. Software: 48-Hour Online Hackathon",
               description:
-                "Theme: The Problem Statement will be provided before the commencement of the hackathon.",
+                "Theme: Change Starts With Me — Emotional Health | 48-Hour Online Software Hackathon (27–29 December 2026).",
               statement:
-                "Theme: The Problem Statement will be provided before the commencement of the hackathon.\n\nAn intensive 24-hour coding challenge designed for developers, designers, and innovators to build functional software solutions.",
+                "Theme: Change Starts With Me — Emotional Health\n48-Hour Online Software Hackathon | 27–29 December 2026",
+              customRulebookHTML: `
+                <div style="background: linear-gradient(135deg, #f5f3ff 0%, #fef3c7 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid #8b5cf6; margin-bottom: 1.75rem;">
+                  <div style="font-size: 1.35rem; font-weight: 800; color: #1e293b; margin-bottom: 0.25rem;">FEST Yuva Nirman</div>
+                  <div style="font-weight: 700; color: #7c3aed; margin-bottom: 0.75rem;">New Year's Celebration with a Great Cause</div>
+                  <div style="font-weight: 700; color: #1e293b; line-height: 1.6;">
+                    December 31, 2026<br>
+                    2:00 pm - 12:30 am<br>
+                    Lonavala, Maharashtra<br>
+                    Age Group: 15 - 28
+                  </div>
+                  <hr style="border: none; border-top: 2px solid rgba(139, 92, 246, 0.3); margin: 1.25rem 0;">
+                  <div style="font-size: 1.3rem; font-weight: 800; color: #f97316; margin-bottom: 0.25rem;">SOFTWARE HACKATHON 2026:</div>
+                  <div style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">Participant Rulebook</div>
+                  <div style="font-size: 1.25rem; font-weight: 800; color: #7c3aed; margin-bottom: 0.35rem;">CHANGE STARTS WITH ME — EMOTIONAL HEALTH</div>
+                  <div style="font-weight: 700; color: #1e293b;">48-Hour Online Software Hackathon | 27–29 December 2026</div>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: #7c3aed;">ABOUT MANASHAKTI RESEARCH CENTRE</h3>
+                <p>Manashakti Research Centre, Lonavala, is dedicated to understanding human potential and encouraging positive transformation through self-awareness, constructive thinking and personal development.</p>
+                <p>For over two decades, Manashakti has welcomed the New Year through its unique tradition of Constructive 31 December, bringing together celebration, meaningful contribution and social upliftment.</p>
+                <p>Through its initiatives, publications and activities, Manashakti encourages individuals, particularly youth, to understand themselves, develop positive values, strengthen their emotional well-being and create meaningful changes in their lives.</p>
+                <p>Explore Manashakti's work and initiatives:<br>
+                <a href="https://manashaktividhayak.vercel.app/" target="_blank" rel="noopener noreferrer" style="color: #7c3aed; font-weight: 700; text-decoration: underline;">https://manashaktividhayak.vercel.app/</a></p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">CONTACT THE ORGANISERS.</h3>
+                <p>For queries regarding the Software Hackathon, registration, participation or submissions, contact:</p>
+                <ul style="list-style-type: disc;">
+                  <li>Sharvari Kinge: +91 9561665403</li>
+                  <li>Shravani Khupse: +91 9322069841</li>
+                  <li>Nikhil Mahadeshwar: +91 9773170378</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">1. ABOUT THE HACKATHON</h3>
+                <p>Change Starts With Me is a theme centred on emotional health, self-awareness, cognitive development and personal transformation.</p>
+                <p>The Software Hackathon invites young innovators, developers, designers and problem-solvers to explore how technology can contribute to building healthier minds and emotionally balanced individuals.</p>
+                <p>Participants will get 48 hours to conceptualise, design and develop software-based solutions addressing challenges related to emotional well-being, emotional regulation, cognitive development and personal growth.</p>
+                <p>From interactive applications and browser-based games to AI-powered platforms and immersive digital experiences, participants have the freedom to experiment with technology and create meaningful solutions.</p>
+                <p>The objective is not just to build software but to explore how technology can empower individuals to understand themselves, improve their mental well-being and create positive changes in their lives.</p>
+                <p style="font-weight: 700;">Because change starts with me.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">2. HACKATHON DETAILS</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Theme: Change Starts With Me — Emotional Health</li>
+                  <li>Event: Software Hackathon</li>
+                  <li>Mode: Online</li>
+                  <li>Duration: 48 Hours</li>
+                  <li>Hackathon Dates: 27–29 December 2026</li>
+                  <li>Start: 27 December 2026, 10:00 AM IST</li>
+                  <li>Development Deadline: 29 December 2026, 10:00 AM IST</li>
+                  <li>Final Submission Window: 29 December 2026, 10:00 AM–11:00 AM IST</li>
+                  <li>Final Presentation &amp; Evaluation: 31 December 2026</li>
+                  <li>Registration Platform: Unstop</li>
+                  <li>Team Size: 1–5 members</li>
+                  <li>Age Eligibility: 15–25 years</li>
+                  <li>Winners: 3 teams across both tracks combined</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">3. HACKATHON TRACKS</h3>
+                <p>Participants can choose to participate in either of the following two tracks.</p>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.75rem;">TRACK 1: Digital Transformation — Seeding Success: The Handbook of Excellence and Emotional Health</h4>
+                  <p>Explore how technology can transform the principles, activities and frameworks of Seeding Success — The Handbook of Excellence into interactive digital experiences that encourage emotional awareness, self-regulation, positive behavioural change and personal development.</p>
+                  <p style="margin-bottom: 0;">Participants will explore opportunities to digitalise self-development activities and create technology-driven solutions that help individuals understand themselves, build consistency and bring meaningful changes into their lives.</p>
+                </div>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1.5rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.75rem;">TRACK 2: Cognition &amp; Mind Play — Interactive Experiences for a Healthier Mind</h4>
+                  <p>Explore the intersection of technology, cognitive development and emotional well-being through browser-based games, interactive applications and immersive digital experiences.</p>
+                  <p style="margin-bottom: 0;">Participants are encouraged to experiment with creative software solutions that stimulate cognitive functions, encourage mental agility, promote emotional regulation and make personal well-being engaging and accessible.</p>
+                </div>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">4. SAMPLE PROBLEM STATEMENT</h3>
+                <p>The following is an illustrative example to help participants understand the theme. It is not an actual hackathon problem statement.</p>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">Design a Digital Emotional Self-Regulation Experience.</h4>
+                <p>Develop an interactive digital solution that helps young individuals recognise their emotional patterns, understand their responses to everyday situations and develop healthier ways of managing their emotions.</p>
+                <p>The solution should encourage self-reflection, emotional awareness and consistent practice of self-regulation through an engaging digital experience.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">5. PROBLEM STATEMENT DISCLOSURE</h3>
+                <p>The detailed problem statements for both tracks will remain undisclosed before the hackathon.</p>
+                <p>The actual problem statements, specific challenges, requirements and development expectations will be officially revealed at the commencement of the hackathon.</p>
+                <p><strong>Date:</strong> 27 December 2026</p>
+                <p><strong>Time:</strong> 10:00 AM IST</p>
+                <p>Participants will receive the problem statements at the beginning of the 48-hour development period.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">6. DEVELOPMENT FREEDOM &amp; TECHNOLOGY</h3>
+                <p>Participants have the freedom to choose their development approach, programming languages, frameworks and technologies.</p>
+                <p>Solutions may include, but are not limited to:</p>
+                <ul style="list-style-type: disc;">
+                  <li>Web applications and interactive platforms.</li>
+                  <li>Browser-based games and cognitive challenges.</li>
+                  <li>AI/ML-powered applications.</li>
+                  <li>Interactive and immersive digital experiences.</li>
+                  <li>Gamified self-development platforms.</li>
+                  <li>Software solutions for emotional awareness and regulation.</li>
+                  <li>Data-driven applications for personal growth and well-being.</li>
+                </ul>
+                <p>Participants are encouraged to think creatively and explore different technological approaches.</p>
+                <p>The focus should remain on the relevance, functionality, usability and impact of the solution rather than unnecessary technical complexity.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">7. REGISTRATION GUIDELINES</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Registration for the hackathon will take place through Unstop.</li>
+                  <li>Teams must consist of a minimum of 1 and a maximum of 5 members.</li>
+                  <li>All participants must be between 15 and 25 years of age.</li>
+                  <li>Every team member is required to pay the applicable hackathon registration fee.</li>
+                  <li>Teams must participate in only one of the two tracks.</li>
+                  <li>Participants should ensure that their team details are correctly submitted during registration.</li>
+                  <li>The registration fee and payment instructions will be communicated through the registration platform.</li>
+                </ul>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">Festival Entry — 31 December</h4>
+                <p>Hackathon participants must attend the festival for the final presentation and evaluation.</p>
+                <p>On-spot registration/check-in for event entry on 31 December will be available from 2:00 PM onwards.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">8. HACKATHON SCHEDULE</h3>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">27 December 2026 — Day 1: Hackathon Begins</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>10:00 AM IST</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Official commencement of the hackathon.</li>
+                  <li>Disclosure of both problem statements.</li>
+                  <li>Teams begin ideation, planning and development.</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">28 December 2026 — Day 2: Development Continues</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Teams continue working on their solutions.</li>
+                  <li>Development, testing and implementation.</li>
+                  <li>Preparation of the project demonstration video and presentation.</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">29 December 2026 — Final Submission</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>10:00 AM IST</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Completion of the 48-hour development period.</li>
+                  <li>Development must stop.</li>
+                </ul>
+                <p style="margin-bottom: 0.5rem;"><strong>10:00 AM–11:00 AM IST</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Final submission window.</li>
+                  <li>Teams must submit all required deliverables.</li>
+                </ul>
+                <p><strong>Important:</strong> The additional one-hour window is exclusively for submission. It is not an extension of the development period.</p>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">31 December 2026 — Final Presentation &amp; Evaluation</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>2:00 PM onwards</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>On-spot event entry/check-in for hackathon participants.</li>
+                  <li>Teams must attend the festival.</li>
+                  <li>Final project presentations and evaluation.</li>
+                  <li>Announcement of the three winning teams.</li>
+                </ul>
+                <p>The exact presentation schedule will be communicated by the organisers.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">9. SUBMISSION GUIDELINES</h3>
+                <p>Every participating team must submit the following three deliverables:</p>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">1. GitHub Repository Link</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Submit the GitHub repository containing the project's source code.</li>
+                  <li>Ensure that the repository is accessible to the evaluation panel.</li>
+                  <li>Include relevant project documentation and setup instructions.</li>
+                </ul>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">2. Project Demonstration Video</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Submit a video demonstrating the working prototype.</li>
+                  <li>Explain the key features and functionality.</li>
+                  <li>Demonstrate how the solution addresses the selected problem statement.</li>
+                </ul>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">3. Presentation (PPT)</h4>
+                <p style="margin-bottom: 0.5rem;">The presentation should cover:</p>
+                <ul style="list-style-type: disc;">
+                  <li>Problem understanding.</li>
+                  <li>Proposed solution.</li>
+                  <li>Key features and functionality.</li>
+                  <li>Technology stack.</li>
+                  <li>Implementation approach.</li>
+                  <li>Demonstration and potential impact.</li>
+                </ul>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #dc2626; margin-bottom: 0.5rem;">FINAL SUBMISSION DEADLINE</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>29 December 2026, 11:00 AM IST.</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>The development period ends at 10:00 AM IST.</li>
+                  <li>An additional one-hour submission window will be provided.</li>
+                  <li>All three deliverables must be submitted within this window.</li>
+                  <li>No submissions will be accepted after 11:00 AM IST.</li>
+                  <li>No project modifications or changes to submitted deliverables will be permitted after the deadline.</li>
+                </ul>
+                <p>Teams are responsible for verifying their submission links and ensuring that all deliverables are accessible.</p>
+                <p>The submission form and instructions will be communicated to registered participants.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">10. RULES &amp; REGULATIONS</h3>
+                <ol style="padding-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: decimal;">
+                  <li>Participation is open to individuals aged 15–25 years.</li>
+                  <li>Each team must consist of 1–5 members.</li>
+                  <li>Every team member must pay the applicable hackathon registration fee, which also covers the dinner and accommodation for the night of 31st December 2026.</li>
+                  <li>Teams may participate in only one of the two problem statement tracks.</li>
+                  <li>Registration must be completed through Unstop.</li>
+                  <li>The hackathon will run for exactly 48 hours, from 27 December, 10:00 AM IST, to 29 December, 10:00 AM IST.</li>
+                  <li>An additional one-hour window will be provided exclusively for final submissions.</li>
+                  <li>No submissions will be accepted after the specified deadline.</li>
+                  <li>Plagiarism, copied projects or submission of another team's work will result in disqualification.</li>
+                  <li>Projects must be original and developed as part of the hackathon.</li>
+                  <li>Standard development frameworks, libraries, APIs and tools may be used. However, submitting a pre-built project as original hackathon work is not permitted.</li>
+                  <li>Participants have the freedom to choose their programming languages, frameworks and development tools.</li>
+                  <li>Teams must ensure that their GitHub repositories, demonstration videos and presentations are accessible to the evaluation panel.</li>
+                  <li>Teams must submit all three required deliverables within the submission window.</li>
+                  <li>No modifications to the project or submitted deliverables will be permitted after the final submission deadline.</li>
+                  <li>All participating teams must attend the festival on 31 December 2026 for the final presentation and evaluation.</li>
+                  <li>Teams must complete the required on-spot event entry/check-in from 2:00 PM onwards on 31 December.</li>
+                  <li>The organisers reserve the right to disqualify teams violating the rules and submission guidelines.</li>
+                </ol>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">11. JUDGING CRITERIA</h3>
+                <p>Solutions will be evaluated based on the following parameters:</p>
+                <div style="background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid #f97316; margin-bottom: 1.5rem;">
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">1. Problem Understanding</h4>
+                  <p style="margin-bottom: 1rem;">Clarity of understanding of the selected problem statement and the underlying challenge.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">2. Innovation &amp; Creativity</h4>
+                  <p style="margin-bottom: 1rem;">Originality, creative thinking and innovative use of technology.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">3. Solution Relevance &amp; Design</h4>
+                  <p style="margin-bottom: 1rem;">How effectively the proposed solution addresses the problem statement.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">4. Technical Implementation</h4>
+                  <p style="margin-bottom: 1rem;">Quality of development, functionality, technical execution and integration.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">5. User Experience (UX)</h4>
+                  <p style="margin-bottom: 1rem;">Ease of use, accessibility, usability and overall user experience.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">6. Impact &amp; Effectiveness</h4>
+                  <p style="margin-bottom: 1rem;">Potential contribution towards emotional well-being, cognitive development or personal growth, depending on the selected track.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">7. Feasibility &amp; Scalability</h4>
+                  <p style="margin-bottom: 1rem;">Practical applicability, sustainability and potential for further development.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">8. Prototype &amp; Demonstration</h4>
+                  <p style="margin-bottom: 1rem;">Quality of the working prototype and effectiveness of the demonstration.</p>
+                  <h4 style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">9. Presentation &amp; Clarity</h4>
+                  <p style="margin-bottom: 0;">Ability to communicate the problem, proposed solution, implementation and impact effectively.</p>
+                </div>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">12. WINNERS &amp; RECOGNITION</h3>
+                <ul style="list-style-type: disc;">
+                  <li>A total of 3 winning teams will be selected across both tracks combined.</li>
+                  <li>Winners will be determined through the final evaluation and presentation round.</li>
+                  <li>Final results will be announced on 31 December 2026 during the festival.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">13. IMPORTANT INSTRUCTIONS</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Keep your development environment and necessary software ready before the hackathon begins.</li>
+                  <li>Ensure a stable internet connection throughout the 48-hour development period.</li>
+                  <li>Keep your GitHub repository organised and updated.</li>
+                  <li>Prepare your demonstration video and PPT before the submission deadline.</li>
+                  <li>Verify that your project can be accessed and demonstrated during evaluation.</li>
+                  <li>Ensure all team members are aware of the submission deadlines and requirements.</li>
+                  <li>Plan your work according to the 48-hour development window.</li>
+                  <li>All teams must be present for the final presentation and evaluation on 31 December 2026.</li>
+                </ul>
+
+                <hr style="border: none; border-top: 2px solid #e2e8f0; margin: 1.5rem 0;">
+                <div style="text-align: center; padding: 1.25rem; background: linear-gradient(135deg, #f5f3ff 0%, #fef3c7 100%); border-radius: 1rem; border: 2px solid #8b5cf6;">
+                  <p style="font-weight: 800; color: #7c3aed; font-size: 1.2rem; margin-bottom: 0.5rem;">THINK. BUILD. EXPERIMENT. CREATE CHANGE.</p>
+                  <p style="margin-bottom: 0.5rem;">Explore the possibilities of technology. Challenge conventional thinking. Build solutions that make a difference.</p>
+                  <p style="font-weight: 800; color: #f97316; font-size: 1.15rem; margin-bottom: 0;">CHANGE STARTS WITH ME.</p>
+                </div>
+              `,
               keyIssues: [
-                "24-Hour continuous software development hackathon",
-                "Problem Statement will be officially provided before commencement",
-                "Focus on building scalable, innovative, and user-friendly digital solutions"
+                "48-Hour continuous online software development hackathon (27–29 December 2026)",
+                "Theme: Change Starts With Me — Emotional Health",
+                "Two tracks: Digital Transformation (Seeding Success) & Cognition & Mind Play"
               ],
               expectedSolution:
-                "Working software prototype (Web App / Mobile App / System) with source code and live presentation",
+                "GitHub Repository Link, Project Demonstration Video, and Presentation (PPT)",
               guidelines: [
-                "Teams of 1 to 5 members",
-                "Bring your own laptops, chargers, and personal mobile hotspots for internet connectivity",
-                "All software development and code commits must happen during the hackathon period",
-                "Use of pre-built solutions or plagiarism will lead to immediate disqualification",
-                "Submission includes GitHub repository link and a live demonstration to the judges",
-                "Meals, refreshments, and dormitory accommodation provided during the event"
+                "Teams of 1 to 5 members (Age Eligibility: 15–25 years)",
+                "Registration through Unstop; participate in only one of the two tracks",
+                "Hackathon runs from 27 December, 10:00 AM IST to 29 December, 10:00 AM IST (submission window 10:00 AM–11:00 AM IST)",
+                "Final presentation and evaluation on 31 December 2026 at the festival (on-spot check-in from 2:00 PM onwards)"
               ],
               prizes: [
                 "First Prize:",
@@ -2155,6 +2431,297 @@
                 "STEAM stands for Science, Technology, Engineering, Arts and Mathematics. Participants must bring a functional prototype or product that demonstrates an effective blend of technical problem-solving, creativity and visual design.",
               statement:
                 "STEAM stands for Science, Technology, Engineering, Arts and Mathematics.\n\nParticipants must bring a functional prototype or product that demonstrates an effective blend of technical problem-solving, creativity and visual design.",
+              customRulebookHTML: `
+                <div style="background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid #10b981; margin-bottom: 1.75rem; text-align: center;">
+                  <div style="font-size: 1.4rem; font-weight: 800; color: #1e293b; margin-bottom: 0.25rem;">FEST Yuva Nirman 2026</div>
+                  <div style="font-size: 1.25rem; font-weight: 800; color: #f97316; margin-bottom: 0.5rem;">Call for STEAM Product Kits</div>
+                  <div style="font-weight: 700; color: #7c3aed; margin-bottom: 0.35rem;">Manashakti Research Centre, Lonavala</div>
+                  <div style="font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">SCIENCE • TECHNOLOGY • ENGINEERING • ARTS • MATHEMATICS</div>
+                  <div style="font-weight: 800; color: #059669;">CREATE • INNOVATE • INSPIRE</div>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: #7c3aed;">About the Initiative</h3>
+                <p>Manashakti Research Centre, Lonavala invites college students to participate in a special initiative as part of <strong>FEST Yuva Nirman 2026</strong> — the <strong>STEAM-Based Educational Product Kit Development &amp; Exhibition Competition</strong>.</p>
+                <p>As part of this initiative, college students are invited to develop and exhibit educational kits for children and targeted groups through their own ideas, research and creativity. The main objective is to provide children and youth with joyful and experiential learning through activities, experiments, games and projects that integrate Science, Technology, Engineering, Arts and Mathematics.</p>
+                <p>We invite colleges and students to participate in this initiative by developing innovative educational kits that can contribute to individual learning and by presenting them through a live exhibition.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">1. Concept of the Initiative</h3>
+                <p>In today's world, simply providing information to children or to an individual is not enough. They need opportunities to think independently, experiment, ask questions, solve problems and create new things.</p>
+                <p>With this vision, this initiative aims to encourage the development of STEAM-based educational kits.</p>
+                <p>The kits developed by students are expected to help children and youth learn through play, understand different concepts and develop their intellectual, creative, logical and practical abilities.</p>
+                <p>The kits should not be limited to models or projects. They should offer a complete learning experience in which children or targeted age groups can independently handle materials, conduct experiments, solve challenges and use the kits repeatedly.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">2. Development of Kits According to Age Groups</h3>
+                <p>Students may develop kits for any one or more of the following four age groups.</p>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">Group 1: Children aged 6–8 years</h4>
+                  <p>Kits for this age group should focus on developing foundational concepts, observation, shapes, colours, numbers, classification, matching, memory and handling skills.</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Examples:</strong></p>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Games for identifying shapes and structures.</li>
+                    <li>Pattern recognition and sequencing activities.</li>
+                    <li>Kits for learning numbers and basic mathematical concepts.</li>
+                    <li>Games that improve observation and memory.</li>
+                    <li>Simple science experiments.</li>
+                    <li>Activities involving building, matching and creating structures.</li>
+                    <li>Warli painting, colouring and nature drawing.</li>
+                    <li>Paper crafts, origami and simple handicrafts.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">Group 2: Children aged 8–12 years</h4>
+                  <p>Kits for this age group should focus on developing logical thinking, problem-solving, experimentation, scientific attitude, creativity and mathematical understanding.</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Examples:</strong></p>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Basic robotics and mechanical models.</li>
+                    <li>Introductory experiments involving electrical circuits.</li>
+                    <li>Experiments related to light, sound and magnetism.</li>
+                    <li>Mathematical puzzles and logical games.</li>
+                    <li>Engineering Design Challenges.</li>
+                    <li>Activities related to the environment and energy.</li>
+                    <li>Games that improve memory, concentration and thinking abilities.</li>
+                    <li>Warli painting and traditional folk art.</li>
+                    <li>Fabric painting, paper crafts and creating artistic objects from waste materials.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">Group 3: Children aged 12–14 years</h4>
+                  <p>Kits for this age group should focus on developing higher-order thinking, analysis, design thinking, research, engineering concepts and innovation.</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Examples:</strong></p>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Robotics and automation kits.</li>
+                    <li>Electronics and sensor-based projects.</li>
+                    <li>Hydraulic and pneumatic models.</li>
+                    <li>Experiments based on renewable energy.</li>
+                    <li>Coding and computational thinking activities.</li>
+                    <li>Mathematical and logical reasoning challenges.</li>
+                    <li>Engineering prototypes and problem-solving kits.</li>
+                    <li>Projects based on Warli painting and other Indian folk-art forms.</li>
+                    <li>Fabric painting, textile design and three-dimensional artworks.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">Group 4: Youth aged 14 years and above</h4>
+                  <p>Kits for this age group should focus on developing advanced technical concepts, research, innovation, product development, design and entrepreneurship.</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Examples:</strong></p>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Advanced robotics, automation and electronics projects.</li>
+                    <li>Kits based on sensors, microcontrollers and the Internet of Things (IoT).</li>
+                    <li>Activities involving Artificial Intelligence and computational thinking.</li>
+                    <li>Renewable energy and eco-friendly technologies.</li>
+                    <li>Engineering prototypes and solutions to real-life problems.</li>
+                    <li>Product design, prototype development and innovation.</li>
+                    <li>Creations based on advanced Warli painting, Indian folk art and traditional art forms.</li>
+                    <li>Fabric painting, textile design, digital art and graphic design.</li>
+                    <li>Handicrafts, artistic products made through recycling and products with commercial applications.</li>
+                  </ul>
+                </div>
+
+                <p>The above examples are only indicative. Students are encouraged to develop other innovative kits based on their own ideas. Kits integrating art, science and technology will also be encouraged.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">3. Skills to Be Developed Through the Kits</h3>
+                <p>Every kit should have clear educational objectives related to children's development. Special emphasis is expected on developing the following skills:</p>
+                <ol style="padding-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: decimal;">
+                  <li><strong>Cognitive Development:</strong> Thinking, memory, observation, comprehension and information processing.</li>
+                  <li><strong>Creativity and Imagination:</strong> Imagination, creativity and the ability to generate new ideas.</li>
+                  <li><strong>Critical Thinking:</strong> Analytical thinking, asking questions and making appropriate decisions.</li>
+                  <li><strong>Logical and Mathematical Thinking:</strong> Logical reasoning, mathematical understanding and pattern recognition.</li>
+                  <li><strong>Problem-Solving:</strong> Understanding problems and finding suitable solutions.</li>
+                  <li><strong>Scientific Temper:</strong> Scientific attitude, experimentation and understanding cause-and-effect relationships.</li>
+                  <li><strong>Spatial Intelligence:</strong> Understanding shapes, directions, distances and spatial structures.</li>
+                  <li><strong>Fine Motor Skills:</strong> Developing fine hand movements and coordination.</li>
+                  <li><strong>Collaboration and Communication:</strong> Working in groups, communicating and expressing ideas.</li>
+                  <li><strong>Design and Creation Skills:</strong> Ideation, planning, creation, testing and improvement.</li>
+                  <li><strong>Artistic Expression:</strong> Expressing ideas through colours, lines, shapes, designs and various art forms.</li>
+                </ol>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">4. Essential Requirements for Developing the Kit</h3>
+                <p>Each team is expected to include the following information and materials in its kit:</p>
+                <ul style="list-style-type: disc;">
+                  <li>Name of the kit and the concept behind it.</li>
+                  <li>Target age group for which the kit is designed.</li>
+                  <li>Educational objectives of the kit.</li>
+                  <li>Activities, games or experiments that children can perform using the kit.</li>
+                  <li>Materials and components used in the kit.</li>
+                  <li>Simple instructions for using the kit.</li>
+                  <li>Skills developed through the kit.</li>
+                  <li>Expected learning outcomes for children.</li>
+                  <li>Estimated production cost and expected selling price of the kit.</li>
+                  <li>Safety precautions to be followed while using the kit.</li>
+                </ul>
+                <p><strong>Special Expectations:</strong> The kit should not only be attractive but also practical, safe, durable, easy to handle and suitable for the intended age group. Models or showpieces created only for exhibition purposes are not expected. The kit should enable children to perform activities independently and gain a meaningful learning experience.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">5. Exhibition Arrangements</h3>
+                <p>Each participating team at FEST Yuva Nirman 2026 will be provided with a separate table space to exhibit its kit.</p>
+                <p>Every team must bring the following for the exhibition:</p>
+                <ol style="padding-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: decimal;">
+                  <li>A fully functional and usable educational STEAM Product Kit developed by the team.</li>
+                  <li>An attractive poster clearly explaining the concept and details of the kit.</li>
+                  <li>Information highlighting the kit's usage, target age group and educational objectives.</li>
+                  <li>An arrangement to demonstrate the activities or experiments included in the kit.</li>
+                  <li>A representative from the team who can explain the kit to judges and visitors.</li>
+                </ol>
+                <p>Teams are encouraged to arrange their exhibits in such a way that visitors can handle the kits and experience the activities themselves.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">6. Competition and Evaluation</h3>
+                <p>All kits submitted for the exhibition will be evaluated by a panel of expert judges.</p>
+                <p>The following criteria will be considered during evaluation:</p>
+                <ul style="list-style-type: disc;">
+                  <li>Innovative ideas and creativity.</li>
+                  <li>Educational utility of the kit.</li>
+                  <li>Contribution to children's cognitive and holistic development.</li>
+                  <li>Suitability of the kit for the selected age group.</li>
+                  <li>Ease of practical use and level of children's participation.</li>
+                  <li>Safety and durability of the kit.</li>
+                  <li>Availability of materials and production cost.</li>
+                  <li>Presentation, poster and live demonstration of the kit.</li>
+                  <li>Potential for further development as a commercial product.</li>
+                  <li>Effective integration of art and creativity.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">7. Awards and Certificates</h3>
+                <p>To encourage outstanding kits in the competition:</p>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #b45309; margin-bottom: 0.25rem;">🥇 First Prize</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>Rewards worth ₹10,500/-</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Brain Booster Kits.</li>
+                  <li>1–3 Days Residential Workshops.</li>
+                  <li>Access to Mind Gym Activities.</li>
+                  <li>Machine-Based Aptitude Test.</li>
+                  <li>Opportunity to Scale and Deploy the Project with Manashakti.</li>
+                  <li>Trophy and Certificate of Excellence.</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #475569; margin-bottom: 0.25rem;">🥈 Second Prize</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>Rewards worth ₹5,050/-</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Brain Booster Kits.</li>
+                  <li>1–3 Days Residential Workshops.</li>
+                  <li>Access to Mind Gym Activities.</li>
+                  <li><em>Seeding Success — The Handbook of Excellence</em>.</li>
+                  <li>Trophy and Certificate of Achievement.</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #c2410c; margin-bottom: 0.25rem;">🥉 Third Prize</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Trophy and Certificate of Excellence.</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #6d28d9; margin-bottom: 0.25rem;">All Participants</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Certificate of Participation.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">8. Special Attraction: Your Idea Could Become an Educational Product of Manashakti!</h3>
+                <p>The most exciting feature of this initiative is the opportunity to develop outstanding kits into actual educational products!</p>
+                <p>Manashakti intends to further develop selected kits that complement its Mind Gym, child development, educational initiatives and research activities.</p>
+                <p>The students or teams associated with such selected kits may be involved in their further development, refinement and production.</p>
+                <p>This process may include:</p>
+                <ul style="list-style-type: disc;">
+                  <li>Further developing the concept of the kit.</li>
+                  <li>Improving the design, materials and ease of use.</li>
+                  <li>Conducting practical trials with children and making necessary improvements.</li>
+                  <li>Developing designs and prototypes required for production.</li>
+                  <li>Preparing the kit for manufacturing and distribution.</li>
+                </ul>
+                <p>Selected teams will get an opportunity to participate directly in this process. Appropriate remuneration will be offered based on the team's contribution, responsibilities and mutual agreement.</p>
+                <p>This means your idea need not remain limited to the competition. It could become an actual educational product that contributes to the learning of thousands of children!</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">9. Invitation to Colleges</h3>
+                <p>Colleges are requested to encourage students from Science, Engineering, Technology, Computer Science, Design, Education, Psychology, Arts and other disciplines to participate in this initiative.</p>
+                <p>Students should be encouraged to form interdisciplinary teams and work collaboratively. Instead of developing projects based only on theoretical knowledge, students should understand the actual learning needs of children and develop useful educational kits accordingly.</p>
+                <p>Through this initiative, students can gain practical experience in Innovation, Product Design, Prototyping, Educational Technology and Entrepreneurship.</p>
+                <p>Colleges are requested to register interested students or teams and provide them with the necessary guidance and support for developing their kits.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">10. Programme Details</h3>
+                <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+                  <table style="width: 100%; border-collapse: collapse; border: 2px solid #8b5cf6; border-radius: 0.75rem; overflow: hidden;">
+                    <thead>
+                      <tr style="background: #8b5cf6; color: #ffffff; text-align: left;">
+                        <th style="padding: 0.75rem 1rem; border-bottom: 2px solid #7c3aed;">Detail</th>
+                        <th style="padding: 0.75rem 1rem; border-bottom: 2px solid #7c3aed;">Information</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Activity</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">STEAM-Based Educational Product Kit Development &amp; Exhibition Competition</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Event</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">FEST Yuva Nirman 2026</td>
+                      </tr>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Date</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">31 December 2026</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Time</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">2:00 PM to 12:30 AM (Accommodation will be arranged at Manashakti)</td>
+                      </tr>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Registration Fee</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">₹600 only (towards food and accommodation)</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Other Youth Festival Events</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Participation in all other events of the Youth Festival will be free of charge for registered participants.</td>
+                      </tr>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Organiser</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Manashakti Research Centre, Lonavala</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Participant Age Group</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Youth aged 15–18 years</td>
+                      </tr>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; font-weight: 700;">Age Groups for the Kits</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Children aged 6–8, 8–12, 12–14 years and youth aged 14 years and above</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; font-weight: 700;">Exhibition Arrangements</td>
+                        <td style="padding: 0.75rem 1rem;">Separate table space and poster display facilities will be provided to each team.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p><strong>Registration Link:</strong> <a href="https://manashaktividhayak.vercel.app/" target="_blank" rel="noopener noreferrer" style="color: #7c3aed; font-weight: 700; text-decoration: underline;">https://manashaktividhayak.vercel.app/</a></p>
+                <p>For participation, registration and other necessary information, please contact the organisers.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">11. Important Instructions and Rules</h3>
+                <p>The following rules and guidelines will apply to all participating teams and colleges:</p>
+                <ul style="list-style-type: disc;">
+                  <li><strong>Team Size:</strong> Each team may consist of 1 to 4 students for a single kit. Preference will be given to teams that include students from more than one academic discipline (interdisciplinary teams).</li>
+                  <li><strong>Registration and Participation:</strong> Final registration through the official link provided is mandatory before the deadline to participate in the competition.<br><strong>Registration Contact:</strong> Shravani Khurpe — 9322069841.</li>
+                  <li><strong>Originality and Copyright:</strong> The developed kit must be the team's own original research or innovation. Direct imitation or duplication of commercially available kits is strictly prohibited.</li>
+                  <li><strong>Safety Standards:</strong> The kit must be completely safe for use by young children. Sharp objects, hazardous chemicals or high-voltage electrical current must not be used.</li>
+                  <li><strong>Submission and Presentation:</strong> On the day of the competition, teams must present a functional working prototype along with an informative poster for exhibition.</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">Contact Details</h4>
+                <ul style="list-style-type: disc;">
+                  <li><strong>Sharvari Kinge:</strong> 9561665403</li>
+                  <li><strong>Shravani Khurpe:</strong> 9322069841</li>
+                  <li><strong>Nikhil Mahadeshwar:</strong> 9773170378</li>
+                </ul>
+
+                <hr style="border: none; border-top: 2px solid #e2e8f0; margin: 1.5rem 0;">
+                <h3 style="margin-top: 1.5rem; color: #f97316;">Let's Turn Ideas into Action!</h3>
+                <p>Let us create new learning experiences for children through the creativity and imagination of students. Let us bring together Science, Technology, Arts and Mathematics in an engaging way and give a new direction to children's abilities.</p>
+                <div style="text-align: center; padding: 1.25rem; background: linear-gradient(135deg, #ecfdf5 0%, #fef3c7 100%); border-radius: 1rem; border: 2px solid #10b981; margin-bottom: 1rem;">
+                  <p style="font-weight: 800; color: #059669; margin-bottom: 0.35rem;">YOUR IDEA • YOUR CREATION • A BRIGHTER FUTURE FOR CHILDREN</p>
+                  <p style="font-weight: 800; color: #7c3aed; margin-bottom: 0.35rem;">FEST YUVA NIRMAN 2026</p>
+                  <p style="font-weight: 800; color: #f97316; margin-bottom: 0.35rem;">CHANGE STARTS WITH ME!</p>
+                  <p style="font-weight: 700; color: #1e293b; margin-bottom: 0;">Manashakti Research Centre, Lonavala</p>
+                </div>
+                <p style="text-align: center; font-style: italic; margin-bottom: 0.5rem;">FEST YUVA NIRMAN 2026 • MANASHAKTI RESEARCH CENTRE, LONAVALA</p>
+                <p style="text-align: center; margin-bottom: 0;"><strong>Contact:</strong> Sharvari Kinge 9561665403 | Shravani Khurpe 9322069841 | Nikhil Mahadeshwar 9773170378</p>
+              `,
               keyIssues: [
                 "Interdisciplinary focus: Science, Technology, Engineering, Arts, and Mathematics (STEAM)",
                 "Must showcase a functional prototype or product",
@@ -2185,7 +2752,7 @@
             }
           ],
           keyIssues: [
-            "Choose from 3 specialized tracks: Software 24-Hour, Hardware Robotics, or STEAM Product Display",
+            "Choose from 3 specialized tracks: Software 48-Hour Online Hackathon, Hardware Robotics, or STEAM Product Display",
             "Teams: 1 to 5 members (Solo or Team participation)",
             "Functional demonstration and presentation required for all tracks"
           ],
@@ -2258,6 +2825,248 @@
               title: "EARN COLLEGE CREDITS! Poster Presentation",
               description:
                 "Theme: Indian Knowledge Systems (IKS). Create and submit a poster on an assigned IKS topic in either A1 or A2 size. Receive a prestigious certificate from Manashakti Research Centre and showcase your work at Fest Yuva Nirman 2026.",
+              customRulebookHTML: `
+                <div style="background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%); padding: 1.5rem; border-radius: 1rem; border: 2px solid #8b5cf6; margin-bottom: 1.75rem; text-align: center;">
+                  <div style="font-size: 1.15rem; font-weight: 800; color: #7c3aed; margin-bottom: 0.25rem;">MANASHAKTI RESEARCH CENTRE, LONAVALA</div>
+                  <div style="font-size: 1.4rem; font-weight: 800; color: #1e293b; margin-bottom: 0.35rem;">FEST YUVA NIRMAN 2026</div>
+                  <div style="font-size: 1.2rem; font-weight: 800; color: #f97316; margin-bottom: 0.25rem;">IKS – Indian Knowledge Systems</div>
+                  <div style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">Indian Knowledge Systems: Poster Presentation Competition</div>
+                  <div style="font-weight: 800; color: #7c3aed;">Theme: CHANGE STARTS WITH ME!</div>
+                </div>
+
+                <h3 style="margin-top: 1.5rem; color: #7c3aed;">1. Objective of the Initiative</h3>
+                <p>India has a rich knowledge heritage spanning thousands of years. Indian knowledge traditions have made significant contributions in various fields, including Mathematics, Astronomy, Ayurveda, Yoga, Architecture, Metallurgy, Agriculture, Water Management, Environment, Arts, Literature, Philosophy and Education.</p>
+                <p>The primary objective of this initiative is not merely to study this knowledge as a part of our historical heritage, but also to understand the ideas, principles, research perspectives and contemporary relevance behind it.</p>
+                <p>Students are expected to study a topic from Indian knowledge traditions and create an attractive, informative and research-based poster on the selected subject.</p>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">2. Who Can Participate?</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Students from all colleges across Maharashtra.</li>
+                  <li>Students from all academic streams, including Science, Engineering, Arts, Commerce, Management, Agriculture, Education, Medical and other disciplines.</li>
+                  <li>Participation is allowed individually or in teams of up to 3 students.</li>
+                  <li>Interdisciplinary teams will be encouraged.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">3. Suggested Areas for Topic Selection</h3>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">A. Indian Science and Mathematics</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Zero, the Decimal System and Indian Mathematical Traditions.</li>
+                    <li>Contributions of Aryabhata and Bhaskaracharya.</li>
+                    <li>Indian Astronomy and Calendar Systems.</li>
+                    <li>Ancient Indian Metallurgy.</li>
+                    <li>Ancient Indian Science and Technology.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">B. Health, Yoga and Lifestyle</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Yoga and the Balance of Body and Mind.</li>
+                    <li>Daily and Seasonal Regimens in Ayurveda.</li>
+                    <li>Traditional Indian Dietary Practices.</li>
+                    <li>Meditation and Concentration.</li>
+                    <li>Traditional Games and Physical Development.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">C. Environment and Nature</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Nature Conservation in Indian Traditions.</li>
+                    <li>Traditional Water Management Systems.</li>
+                    <li>Sacred Groves and Biodiversity.</li>
+                    <li>Indian Agricultural Practices.</li>
+                    <li>The Concept of Panchamahabhutas (Five Elements).</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">D. Indian Architecture and Engineering</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Ancient Indian Temple Architecture.</li>
+                    <li>Ancient Town Planning and Water Management.</li>
+                    <li>Caves, Forts and Architectural Technologies.</li>
+                    <li>Traditional Construction Methods.</li>
+                    <li>Ancient Indian Engineering.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">E. Language, Literature and Arts</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Knowledge Traditions in Sanskrit.</li>
+                    <li>Indian Literature and Life Values.</li>
+                    <li>Natyashastra and Indian Performing Arts.</li>
+                    <li>Indian Classical Music.</li>
+                    <li>Traditional Handicrafts and Textiles.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">F. Society, Education and Philosophy</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Ancient Indian Education Systems.</li>
+                    <li>Key Features of the Gurukul System.</li>
+                    <li>Nalanda and Takshashila Universities.</li>
+                    <li>Perspectives on Life in Indian Philosophy.</li>
+                    <li>The Upanishads and Personality Development.</li>
+                  </ul>
+                </div>
+
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1.5rem;">
+                  <h4 style="font-size: 1.15rem; font-weight: 700; color: #f97316; margin-bottom: 0.5rem;">G. Contemporary Applications of Indian Knowledge</h4>
+                  <ul style="list-style-type: disc; margin-bottom: 0;">
+                    <li>Applications of Traditional Knowledge in Modern Science.</li>
+                    <li>Startup Ideas Based on Indian Knowledge.</li>
+                    <li>Modern Adaptations of Traditional Technologies.</li>
+                    <li>Indigenous Knowledge and Rural Development.</li>
+                    <li>Sustainable Development through Indian Knowledge Systems.</li>
+                  </ul>
+                </div>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">4. Essential Components of the Poster</h3>
+                <p>Each poster is expected to include the following information:</p>
+                <ol style="padding-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: decimal;">
+                  <li>Topic title and names of participating students.</li>
+                  <li>Introduction to the topic – Why was this topic selected?</li>
+                  <li>Relevant concepts or information from Indian knowledge traditions.</li>
+                  <li>Principles and scientific or practical basis behind the concept.</li>
+                  <li>Relevant examples, diagrams, photographs, maps or infographics.</li>
+                  <li>Contemporary relevance and potential applications.</li>
+                  <li>Students' own observations, conclusions or innovative ideas.</li>
+                  <li>List of reference books and information sources used.</li>
+                </ol>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">5. Technical Guidelines for Poster Preparation</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Poster Size: A1 (23.4 × 33.1 inches) or A2 (16.54 × 23.39 inches).</li>
+                  <li>Posters may be prepared in Marathi, Hindi or English.</li>
+                  <li>Posters should be attractive, well-organised and easy to read.</li>
+                  <li>Content should be concise and informative.</li>
+                  <li>Diagrams, tables, illustrations and infographics may be used wherever necessary.</li>
+                  <li>Instead of directly copying information from the internet, students should present the content in their own words.</li>
+                  <li>All references and information sources must be clearly mentioned.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">6. Competition Format</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Posters prepared by all participating students will be displayed at the exhibition.</li>
+                  <li>The posters will be evaluated by an appointed panel of judges.</li>
+                  <li>The judges will assess the posters based on the quality of information, research, creativity, scientific perspective and contemporary relevance.</li>
+                  <li>A separate stage presentation or a time-bound oral presentation is not required. Participants should be available near their posters to explain the topic to visitors and judges.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">7. Evaluation Criteria</h3>
+                <div style="overflow-x: auto; margin-bottom: 1.5rem;">
+                  <table style="width: 100%; border-collapse: collapse; border: 2px solid #8b5cf6; border-radius: 0.75rem; overflow: hidden;">
+                    <thead>
+                      <tr style="background: #8b5cf6; color: #ffffff;">
+                        <th style="padding: 0.75rem 1rem; text-align: left; border-bottom: 2px solid #7c3aed;">Evaluation Criteria</th>
+                        <th style="padding: 0.75rem 1rem; text-align: right; border-bottom: 2px solid #7c3aed;">Marks</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Topic Selection and Originality</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; text-align: right;">15</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Understanding of Indian Knowledge Traditions</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; text-align: right;">20</td>
+                      </tr>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Scientific and Critical Perspective</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; text-align: right;">20</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Contemporary Relevance and Applications</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; text-align: right;">20</td>
+                      </tr>
+                      <tr style="background: #ffffff;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0;">Poster Presentation and Creativity</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 1px solid #e2e8f0; text-align: right;">15</td>
+                      </tr>
+                      <tr style="background: #f8fafc;">
+                        <td style="padding: 0.75rem 1rem; border-bottom: 2px solid #8b5cf6;">Accuracy of Information and References</td>
+                        <td style="padding: 0.75rem 1rem; border-bottom: 2px solid #8b5cf6; text-align: right;">10</td>
+                      </tr>
+                      <tr style="background: #fef3c7;">
+                        <td style="padding: 0.75rem 1rem; font-weight: 800;">Total</td>
+                        <td style="padding: 0.75rem 1rem; text-align: right; font-weight: 800;">100</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">8. Awards and Certificates</h3>
+                <p>To encourage outstanding kits in the competition:</p>
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #b45309; margin-bottom: 0.25rem;">🥇 FIRST PRIZE</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>Rewards Worth ₹10,500/-</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Brain Booster Kits</li>
+                  <li>1–3 Days Residential Workshops</li>
+                  <li>Access to Mind Gym Activities</li>
+                  <li>Machine-Based Aptitude Test</li>
+                  <li>Opportunity to Scale and Deploy the Project with Manashakti</li>
+                  <li>Trophy and Certificate of Excellence</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #475569; margin-bottom: 0.25rem;">🥈 SECOND PRIZE</h4>
+                <p style="margin-bottom: 0.5rem;"><strong>Rewards Worth ₹5,050/-</strong></p>
+                <ul style="list-style-type: disc;">
+                  <li>Brain Booster Kits</li>
+                  <li>1–3 Days Residential Workshops</li>
+                  <li>Access to Mind Gym Activities</li>
+                  <li>Seeding Success – The Handbook of Excellence</li>
+                  <li>Trophy and Certificate of Achievement</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #c2410c; margin-bottom: 0.25rem;">🥉 THIRD PRIZE</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Trophy and Certificate of Excellence</li>
+                </ul>
+
+                <h4 style="font-size: 1.15rem; font-weight: 700; color: #6d28d9; margin-bottom: 0.25rem;">🏅 ALL PARTICIPANTS</h4>
+                <ul style="list-style-type: disc;">
+                  <li>Certificate of Participation</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">9. Important Instructions</h3>
+                <ul style="list-style-type: disc;">
+                  <li>Prior registration for the competition is mandatory.</li>
+                  <li>The information presented in the poster must be based on the students' own study and research.</li>
+                  <li>Students must clearly distinguish between historical information, traditional claims and scientifically established findings.</li>
+                  <li>Unverified information and misleading claims must be avoided.</li>
+                  <li>The names of all participating students and their college must be mentioned on the poster.</li>
+                  <li>Participants must follow the instructions provided by the organisers after registration.</li>
+                  <li>The digital copy of the poster must be sent via WhatsApp to 8788698164 by 29 December 2026, 11:00 AM.</li>
+                  <li>The physical copy of the poster must be submitted at the centre by 31 December 2026, 11:00 AM.</li>
+                  <li>Contact Person: Chinmay Alurkar – 8788698164.</li>
+                </ul>
+
+                <h3 style="margin-top: 1.75rem; color: #7c3aed;">10. Registration</h3>
+                <div style="background: #f8fafc; padding: 1.25rem; border-radius: 0.75rem; border: 2px solid #cbd5e1; margin-bottom: 1.5rem;">
+                  <p style="margin-bottom: 0.5rem;"><strong>Event:</strong> FEST Yuva Nirman 2026</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Activity:</strong> IKS – Indian Knowledge Systems Poster Presentation</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Organiser:</strong> Manashakti Research Centre, Lonavala</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Date:</strong> 31 December 2026, 2:00 PM to 12:30 AM (Accommodation will be provided at Manashakti.)</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Participants:</strong> Youth in the age group of 15 to 28 years</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Exhibition Arrangements:</strong> Display arrangements will be made for the selected posters. Participants are expected to explain their posters and share relevant information with visitors.</p>
+                  <p style="margin-bottom: 0.5rem;"><strong>Registration Fee:</strong> ₹600 only (towards food and accommodation)</p>
+                  <p style="margin-bottom: 0.5rem;">Registration includes free participation in all other events of the Youth Festival.</p>
+                  <p style="margin-bottom: 0;"><strong>Registration Link:</strong> <a href="https://manashaktividhayak.vercel.app/" target="_blank" rel="noopener noreferrer" style="color: #7c3aed; font-weight: 700; text-decoration: underline;">https://manashaktividhayak.vercel.app/</a></p>
+                </div>
+
+                <p>Explore India's Knowledge Traditions, Conduct Research, and Shape the Future Through Knowledge!</p>
+                <p>For participation, registration, and other necessary information, please contact the organiser:<br>
+                <strong>Chinmay Alurkar: 8788698164</strong></p>
+
+                <hr style="border: none; border-top: 2px solid #e2e8f0; margin: 1.5rem 0;">
+                <div style="text-align: center; padding: 1rem; background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%); border-radius: 1rem; border: 2px solid #8b5cf6;">
+                  <p style="font-weight: 800; color: #f97316; font-size: 1.25rem; margin-bottom: 0;">CHANGE STARTS WITH ME!</p>
+                </div>
+              `,
             },
           ],
           keyIssues: [
@@ -2572,6 +3381,15 @@
             // Update current filter and re-render to show topic cards
             currentFilter = category;
             renderProblems();
+
+            // Scroll Events heading & cards cleanly into view below fixed navbar
+            const problemsSection = document.getElementById("problems");
+            if (problemsSection) {
+              problemsSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }
           }
           // ONLY open modal when a specific category filter is active
           else if (currentFilter !== "all") {
@@ -2617,6 +3435,7 @@
             <h2 class="modal-title">${ps.title}</h2>
             
             <div class="modal-body">
+              ${ps.customRulebookHTML ? ps.customRulebookHTML : `
               ${ps.bookLink ? `
               <div style="margin-bottom: 1.5rem; padding: 1rem; background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%); border-radius: 1rem; border: 2px solid #f97316; text-align: center;">
                 <h3 style="margin-bottom: 0.75rem; color: #1e293b;">📚 Access Reference Materials:</h3>
@@ -2649,6 +3468,7 @@
                 ${judgingHTML}
               </ul>
               ` : ""}
+              `}
               
               <h3 style="margin-top: 2rem; color: #10b981; font-size: 1.5rem;">🏆 Prizes & Rewards:</h3>
               <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); padding: 1.5rem; border-radius: 1rem; border: 3px solid #10b981; margin-top: 1rem;">
@@ -2917,6 +3737,7 @@
               <h2 class="modal-title">${specificTopic.title}</h2>
               
               <div class="modal-body">
+                ${specificTopic.customRulebookHTML ? specificTopic.customRulebookHTML : `
                 <h3>About Event:</h3>
                 <p>${problem.details.statement}</p>
                 
@@ -2937,6 +3758,7 @@
                 <ul>
                   ${qnaGuidelinesList}
                 </ul>` : ''}
+                `}
                 
                 ${modalPrizeSection}
                 
@@ -3047,6 +3869,8 @@
         }
       }
 
+      const scrollArea = document.getElementById("modalScrollArea");
+      if (scrollArea) scrollArea.scrollTop = 0;
       modal.classList.add("show");
     }
 
