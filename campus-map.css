@@ -23,13 +23,101 @@ body {
   font-family: "Nohemi", sans-serif;
 }
 
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 0 1.5rem;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.nav-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.org-logo {
+  width: 120px;
+  height: 90px;
+  object-fit: contain;
+  transform: rotate(90deg);
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-link {
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none;
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.mobile-menu-btn {
+  display: none;
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #1e293b;
+}
+
+.mobile-menu {
+  display: none;
+  margin-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.mobile-menu.active {
+  display: block;
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.mobile-menu a {
+  display: block;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: #1e293b;
+  text-decoration: none;
+}
+
 .page {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  padding-top: 90px;
 }
 
-.header {
+.map-title {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -183,6 +271,13 @@ h1 {
   font-size: 14px;
 }
 
+.venue-timing {
+  margin-top: 8px;
+  color: #c2410c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .venue-card ul {
   margin: 12px 0 0;
   padding-left: 18px;
@@ -322,6 +417,16 @@ h1 {
   100% {
     transform: scale(1.8);
     opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: block;
   }
 }
 

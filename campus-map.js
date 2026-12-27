@@ -8,6 +8,8 @@ const CATEGORY_LABELS = {
   activity: "Activities",
 };
 
+const HACKATHON_COLOR = "#2563EB";
+
 const venues = [
   {
     id: "event-registration",
@@ -16,6 +18,7 @@ const venues = [
     category: "registration",
     lat: 18.764289,
     lng: 73.441902,
+    timing: "2:00 PM onwards",
     summary: "Start here for fest check-in, ID, and event entry.",
     details: [
       "On-spot event entry and check-in from 2:00 PM onwards on 31 December.",
@@ -32,8 +35,11 @@ const venues = [
     lat: 18.764145,
     lng: 73.44202,
     floor: "Ground floor stilt",
+    timing: "2:00 PM – 6:00 PM · Dinner here from 8:30 PM",
     summary: "Book Cover Making, Digital Poster Making, and Collage Making.",
     details: [
+      "Competitions run from 2:00 PM to 6:00 PM.",
+      "Dinner will be served at this Express in Art venue from 8:30 PM.",
       "Book Cover Making: design a cover from a given book summary. A4 cartridge paper is provided. Bring your own drawing and colouring materials.",
       "Digital Poster Making: create a digital poster on the competition-day topic using your own phone or laptop. Canva or other tools are allowed.",
       "Collage Making: participate individually or in a group of five. Topic is announced on competition day. Materials are provided.",
@@ -48,8 +54,11 @@ const venues = [
     category: "registration",
     lat: 18.764454,
     lng: 73.44198,
+    timing: "2:00 PM onwards · Submission by 7:30 PM",
     summary: "Registration and submission for Reel, Vlog, and Photography.",
     details: [
+      "Influencer for Good continues from 2:00 PM onwards.",
+      "Submission timing is 7:30 PM.",
       "Reel Making Competition (Pre-Event). Theme: One Act for Change.",
       "Vlog Making Competition. Theme announced on event day.",
       "Photography Competition. Theme announced on event day.",
@@ -65,15 +74,17 @@ const venues = [
     lat: 18.764137,
     lng: 73.441947,
     floor: "First floor",
+    timing: "2:00 PM – 6:00 PM",
     summary:
       "Final presentation and evaluation for the 48-hour hybrid software hackathon.",
     details: [
+      "Hackathon presentations run from 2:00 PM to 6:00 PM.",
       "Theme: Change Starts With Me — Emotional Health.",
       "Hackathon dates: 27–29 December 2026. Team size: 1–5 members.",
       "Teams must attend the festival for the final presentation and evaluation.",
       "Registration and final deliverables are submitted through Unstop.",
     ],
-    color: "#2563EB",
+    color: HACKATHON_COLOR,
     pinOffset: [-16, -8],
   },
   {
@@ -83,12 +94,14 @@ const venues = [
     category: "competition",
     lat: 18.764393,
     lng: 73.442277,
+    timing: "2:00 PM – 6:00 PM",
     summary: "Robotics Challenge showcase and STEAM product display.",
     details: [
+      "Hardware and STEAM presentations run from 2:00 PM to 6:00 PM.",
       "Hardware: Robotics Challenge & Showcase. Problem statement is shared in the pre-event session after registration.",
       "STEAM Product Display: bring a functional prototype that blends technical problem-solving with science, technology, engineering, arts, or mathematics.",
     ],
-    color: "#0F766E",
+    color: HACKATHON_COLOR,
   },
   {
     id: "game-zone",
@@ -112,8 +125,10 @@ const venues = [
     category: "show",
     lat: 18.764617,
     lng: 73.441229,
+    timing: "7:00 PM – 8:00 PM",
     summary: "BE THE CHANGE — talks by young achievers and Manashakti guidance.",
     details: [
+      "Talk Show runs from 7:00 PM to 8:00 PM.",
       "An inspiring talk show featuring young achievers and speakers who have made meaningful contributions to society.",
       "Includes special guidance from Manashakti Research Centre.",
     ],
@@ -243,6 +258,7 @@ function renderCard() {
   document.getElementById("venueCard").innerHTML = `
     <p class="venue-kicker">${venue.floor || CATEGORY_LABELS[venue.category]}</p>
     <h2>${venue.name}</h2>
+    ${venue.timing ? `<p class="venue-timing">${venue.timing}</p>` : ""}
     <p class="venue-summary">${venue.summary}</p>
     ${
       distance
@@ -263,7 +279,7 @@ function renderList() {
           <span class="venue-number" style="background:${venue.color}">${index}</span>
           <span>
             <strong>${venue.name}</strong>
-            <span class="venue-meta">${venue.floor ? `${venue.floor} · ` : ""}${venue.summary}</span>
+            <span class="venue-meta">${venue.timing ? `${venue.timing} · ` : ""}${venue.floor ? `${venue.floor} · ` : ""}${venue.summary}</span>
           </span>
         </button>
       `;
@@ -400,6 +416,10 @@ document.getElementById("venueList").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-venue]");
   if (!button) return;
   selectVenue(button.dataset.venue);
+});
+
+document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+  document.getElementById("mobileMenu").classList.toggle("active");
 });
 
 window.addEventListener("resize", () => map.invalidateSize());
