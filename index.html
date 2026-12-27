@@ -20,6 +20,9 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicons/favicon-16x16.png">
   <link rel="manifest" href="assets/favicons/site.webmanifest">
   <link rel="shortcut icon" href="assets/favicons/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 
   <style>
     body {
@@ -350,6 +353,22 @@
       line-height: 1.5;
     }
 
+    .hero-theme-label {
+      display: block;
+      margin: 0 0 0.35rem;
+      font-size: clamp(1rem, 3.8vw, 1.25rem);
+      font-weight: 600;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .hero-theme-sticker {
+      display: block;
+      width: min(100%, 860px);
+      height: auto;
+      margin: 0.25rem auto 1.5rem;
+    }
+
     .event-info {
       display: flex;
       flex-direction: column;
@@ -386,7 +405,7 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      max-width: 400px;
+      max-width: 720px;
     }
 
     .btn {
@@ -400,6 +419,9 @@
       transition: all 0.3s ease;
       font-family: "Nohemi", sans-serif;
       text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      box-sizing: border-box;
     }
 
     .btn:hover {
@@ -436,6 +458,11 @@
       background-color: #8b5cf6;
       color: #ffffff;
       box-shadow: 4px 4px 0px #1e293b;
+    }
+
+    #viewCampusMapBtn {
+      background-color: #dce22c;
+      color: #1e293b;
     }
 
     /* Tooltip */
@@ -706,6 +733,11 @@
         object-fit: contain;
       }
 
+      .hero-theme-sticker {
+        width: min(100%, 92vw);
+        margin-bottom: 1.25rem;
+      }
+
       /* Responsive About Section */
       #overview {
         padding: 2.5rem 1rem !important;
@@ -904,6 +936,9 @@
       cursor: pointer;
       border: 4px solid #1e293b;
       box-shadow: 6px 6px 0px #1e293b;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
@@ -917,6 +952,13 @@
       justify-content: space-between;
       align-items: start;
       margin-bottom: 1rem;
+    }
+
+    .problem-timing {
+      margin: 0.75rem 0 0;
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 0.95rem;
     }
 
     .problem-badge {
@@ -939,10 +981,12 @@
     }
 
     .problem-title {
-      font-size: 1.5rem;
-      font-weight: bold;
+      font-size: 1.9rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
       margin-bottom: 0.75rem;
-      font-family: "Nohemi", sans-serif;
+      font-family: "Anton", sans-serif;
       color: #ffffff;
       text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.2);
     }
@@ -950,6 +994,46 @@
     .problem-description {
       color: #ffffff;
       margin-bottom: 0.75rem;
+    }
+
+    .problem-list {
+      color: #ffffff;
+      margin: 0 0 0.75rem;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .problem-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .problem-list-num {
+      flex-shrink: 0;
+      min-width: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .problem-card-body {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .problem-card-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .problem-illustration {
+      width: 128px;
+      height: auto;
+      flex-shrink: 0;
+      pointer-events: none;
+      filter: drop-shadow(3px 3px 0 rgba(30, 41, 59, 0.35));
     }
 
     .problem-cta {
@@ -1410,7 +1494,11 @@
       }
 
       .problem-title {
-        font-size: 1.25rem;
+        font-size: 1.55rem;
+      }
+
+      .problem-illustration {
+        width: 92px;
       }
 
       .read-more-btn {
@@ -1496,6 +1584,16 @@
   <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
   <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
   <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+  <style>
+    .problem-list {
+      list-style: none !important;
+      padding-left: 0 !important;
+    }
+    .problem-list-num {
+      font-weight: 800;
+      color: #ffffff;
+    }
+  </style>
 </head>
 
 <body>
@@ -1550,8 +1648,8 @@
               flex-wrap: wrap;
             ">
           <!-- <img src="assets/Logo Manashakti .png" alt="Manashakti" style="max-width: 120px; width: 100%; height: auto; transform: rotate(90deg);" /> -->
-          <img src="assets/Fest Yuva Nirmaan Logo.webp" alt="Fest Yuva Nirman"
-            style="max-width: 850px; width: 100%; height: 24rem" />
+          <img src="assets/fest-yuva-logo.png" alt="Fest Yuva Nirman"
+            style="max-width: 850px; width: 100%; height: auto; max-height: 24rem; object-fit: contain;" />
         </div>
         <p class="hero-subtitle" style="
               margin-top: 0.5rem;
@@ -1565,20 +1663,12 @@
             ">
           New Year Celebration with Great Cause
         </p>
-        <p class="hero-subtitle" style="
-              margin-top: 0;
-              font-size: clamp(1.5rem, 5.5vw, 3rem);
-              font-weight: 800;
-              color: #fafcca;
-              opacity: 1;
-              max-width: 900px;
-              line-height: 1.3;
-              -webkit-text-stroke: 2px #1e293b;
-              paint-order: stroke fill;
-              text-shadow: 2px 2px 0px #8b5cf6, 4px 4px 0px #1e293b;
-            ">
-          Theme: Change starts with me
-        </p>
+        <span class="hero-theme-label">Theme 2026</span>
+        <img
+          class="hero-theme-sticker"
+          src="assets/change-starts-with-me.png"
+          alt="Theme: Change starts with me"
+        >
         <div class="event-info">
           <div class="event-item">
             <svg fill="none" stroke="currentColor" viewbox="0 0 24 24">
@@ -1602,6 +1692,9 @@
           <button class="btn btn-secondary" id="viewProblemsBtn">
             View Events
           </button>
+          <a class="btn btn-secondary" id="viewCampusMapBtn" href="campus-map.html">
+            Campus Map
+          </a>
         </div>
       </div>
     </section>
@@ -2220,8 +2313,16 @@
         category: "art",
         participationType: "Solo/Team",
         title: "Express in Art",
+        timing: "2:00 PM – 6:00 PM · Dinner here from 8:30 PM",
         description:
           "1. Book Cover Making, 2. Digital Poster Making, 3. Collage Making - Create engaging artwork on themes announced on competition day.",
+        cardItems: [
+          "Book Cover Making",
+          "Digital Poster Making",
+          "Collage Making",
+        ],
+        cardNote:
+          "Create engaging artwork on themes announced on competition day.",
         difficulty: "Medium",
         details: {
           statement:
@@ -2345,8 +2446,14 @@
         category: "influencer",
         participationType: "Solo/Team",
         title: "Influencer for Good",
+        timing: "2:00 PM onwards · Submission by 7:30 PM",
         description:
           "1. Reel Making Competition (Pre-Event) - Theme: One Act for Change, 2. Vlog Making Competition - Theme: Announced on event day, 3. Photography Competition - Theme: Announced on event day",
+        cardItems: [
+          "Reel Making Competition (Pre-Event) - Theme: One Act for Change",
+          "Vlog Making Competition - Theme: Announced on event day",
+          "Photography Competition - Theme: Announced on event day",
+        ],
         difficulty: "Medium",
         details: {
           statement:
@@ -2472,8 +2579,14 @@
         category: "hackathon",
         participationType: "Solo/Team",
         title: "Hackathon",
+        timing: "2:00 PM – 6:00 PM",
         description:
           "1. Software: 48-Hour Hybrid Hackathon, 2. Hardware: Robotics Challenge & Showcase, 3. STEAM Product Display",
+        cardItems: [
+          "Software: 48-Hour Hybrid Hackathon",
+          "Hardware: Robotics Challenge & Showcase",
+          "STEAM Product Display",
+        ],
         difficulty: "Hard",
         details: {
           statement:
@@ -3573,6 +3686,7 @@
         category: "talkshow",
         participationType: "Interactive",
         title: "Talk Show",
+        timing: "7:00 PM – 8:00 PM",
         description:
           "BE THE CHANGE: An inspiring talk show featuring young achievers and speakers who have made meaningful contributions to society, along with special guidance from Manashakti Research Centre.",
         difficulty: "All Welcome",
@@ -3644,6 +3758,7 @@
         category: "poster",
         participationType: "Solo/Team",
         title: "Poster Presentation",
+        timing: "2:00 PM – 6:00 PM",
         description:
           "EARN COLLEGE CREDITS! Theme: Indian Knowledge Systems (IKS). Submit an A1/A2 size poster on an assigned IKS topic to receive certification and showcase at the fest.",
         difficulty: "Academic Credit",
@@ -4189,7 +4304,6 @@
         return;
       }
 
-
       let cards = [];
 
       // "All" button: Show category cards (one per event)
@@ -4198,7 +4312,12 @@
           eventId: problem.id,
           title: problem.title,
           description: problem.description,
+          timing: problem.timing,
+          items: problem.cardItems,
+          descriptionNote: problem.cardNote,
           bgColor: getCategoryColor(problem.category, problem.title),
+          bgImage: getCategoryBg(problem.category),
+          illustration: getCategoryIllustration(problem.category),
           category: problem.category,
           participationType: problem.participationType,
         }));
@@ -4225,7 +4344,10 @@
                   (ps.statement.length > 130
                     ? ps.statement.substring(0, 127) + "..."
                     : ps.statement),
+                timing: problem.timing,
                 bgColor: getCategoryColor(problem.category, ps.title),
+                bgImage: getCategoryBg(problem.category),
+                illustration: getCategoryIllustration(problem.category),
                 category: problem.category,
                 participationType: problem.participationType,
               });
@@ -4240,7 +4362,10 @@
                 topicTitle: topic.title, // Store the topic title
                 title: topic.title, // Use the specific topic title
                 description: topic.description,
+                timing: problem.timing,
                 bgColor: getCategoryColor(problem.category, topic.title),
+                bgImage: getCategoryBg(problem.category),
+                illustration: getCategoryIllustration(problem.category),
                 category: problem.category,
                 participationType: problem.participationType,
               });
@@ -4257,7 +4382,10 @@
                   topicTitle: issue, // Store the topic title
                   title: problem.title,
                   description: issue,
+                  timing: problem.timing,
                   bgColor: getCategoryColor(problem.category, problem.title),
+                  bgImage: getCategoryBg(problem.category),
+                  illustration: getCategoryIllustration(problem.category),
                   category: problem.category,
                   participationType: problem.participationType,
                 });
@@ -4270,7 +4398,12 @@
               problemStatementIndex: null,
               title: problem.title,
               description: problem.description,
+              timing: problem.timing,
+              items: problem.cardItems,
+              descriptionNote: problem.cardNote,
               bgColor: getCategoryColor(problem.category, problem.title),
+              bgImage: getCategoryBg(problem.category),
+              illustration: getCategoryIllustration(problem.category),
               category: problem.category,
               participationType: problem.participationType,
             });
@@ -4342,16 +4475,40 @@
               </div>
             ` : '';
 
+          const descriptionHtml =
+            card.items && card.items.length
+              ? `<ol class="problem-list">${card.items
+                  .map(
+                    (item, itemIndex) =>
+                      `<li><span class="problem-list-num">${itemIndex + 1}.</span><span>${item}</span></li>`
+                  )
+                  .join("")}</ol>${
+                  card.descriptionNote
+                    ? `<p class="problem-description">${card.descriptionNote}</p>`
+                    : ""
+                }`
+              : `<p class="problem-description">${card.description}</p>`;
+
+          const illustrationHtml = card.illustration
+            ? `<img class="problem-illustration" src="${card.illustration}" alt="">`
+            : "";
+
           return `
-        <div class="problem-card" style="background-color: ${card.bgColor}; transform: rotate(${rotation})" data-event-id="${card.eventId}" data-category="${card.category}" ${psIndexAttr}>
+        <div class="problem-card" style="background-color: ${card.bgColor}; background-image: url('${card.bgImage || ""}'); transform: rotate(${rotation})" data-event-id="${card.eventId}" data-category="${card.category}" ${psIndexAttr}>
           <div class="problem-header">
             <span class="problem-badge">${card.category}</span>
             <span class="problem-badge" style="margin-left: 0.5rem;">${card.participationType}</span>
           </div>
-          <h3 class="problem-title">${card.title}</h3>
-          <p class="problem-description">${card.description}</p>
-          ${prizeSection || posterCertSection}
-          <button class="read-more-btn" style="background-color: rgba(255,255,255,0.3); border: 2px solid white; color: white; padding: 0.5rem 1.5rem; border-radius: 2rem; font-weight: bold; cursor: pointer; margin-top: 1rem;">Read More →</button>
+          <div class="problem-card-body">
+            <div class="problem-card-copy">
+              <h3 class="problem-title">${card.title}</h3>
+              ${descriptionHtml}
+              ${card.timing ? `<p class="problem-timing">${card.timing}</p>` : ""}
+              ${prizeSection || posterCertSection}
+              <button class="read-more-btn" style="background-color: rgba(255,255,255,0.3); border: 2px solid white; color: white; padding: 0.5rem 1.5rem; border-radius: 2rem; font-weight: bold; cursor: pointer; margin-top: 1rem;">Read More →</button>
+            </div>
+            ${illustrationHtml}
+          </div>
         </div>
       `;
         })
@@ -5017,6 +5174,32 @@ ${ps.customRulebookHTML ? ps.customRulebookHTML : `
       };
 
       return categoryColors[category] || "#800020";
+    }
+
+    function getCategoryBg(category) {
+      const categoryBackgrounds = {
+        art: "assets/cards/art.jpg",
+        influencer: "assets/cards/influencer.jpg",
+        hackathon: "assets/cards/hackathon.jpg",
+        talkshow: "assets/cards/talkshow.jpg",
+        poster: "assets/cards/poster.jpg",
+        navaras: "assets/cards/navaras.jpg",
+      };
+
+      return categoryBackgrounds[category] || "";
+    }
+
+    function getCategoryIllustration(category) {
+      const categoryIllustrations = {
+        art: "assets/cards/art-illustration.png",
+        influencer: "assets/cards/influencer-illustration.png",
+        hackathon: "assets/cards/hackathon-illustration.png",
+        talkshow: "assets/cards/talkshow-illustration.png",
+        poster: "assets/cards/poster-illustration.png",
+        navaras: "assets/cards/navaras-illustration.png",
+      };
+
+      return categoryIllustrations[category] || "";
     }
 
     // Render problems immediately after setting up event listeners
