@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /campus-map.html
+Disallow: /campus-map.js
+Disallow: /campus-map.css
