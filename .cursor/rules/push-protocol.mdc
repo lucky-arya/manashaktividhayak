@@ -1,0 +1,32 @@
+---
+description: Required protocol for every future push to the Vidhayak fest website
+alwaysApply: true
+---
+
+# Vidhayak push protocol
+
+Repo: `lucky-arya/manashaktividhayak`
+Live site: `https://manashaktividhayak.vercel.app`
+Default branch: `main` (this deploys the public fest site)
+
+## Before any push
+
+1. Pull latest `main`.
+2. Work on a feature branch. Do not commit straight onto `main` unless Shree asks.
+3. Keep secrets, `.env`, and participant data out of git.
+4. Do not force-push, skip hooks, or rewrite published history.
+5. Show Shree the change summary and wait for a yes before pushing, unless Shree already asked to check in or push.
+
+## Hidden work
+
+- Campus Map stays hidden until Shree confirms.
+- Keep `campus-map.html` unlinked from the public menu.
+- Keep `noindex` and `robots.txt` disallow rules in place.
+- Testing URL after deploy: `/campus-map.html`
+- Only add a public Campus Map menu link after Shree confirms.
+
+## After a push
+
+1. Confirm the branch or `main` landed on GitHub.
+2. If `main` changed, check the live site still loads.
+3. Tell Shree what was pushed and what stayed hidden.

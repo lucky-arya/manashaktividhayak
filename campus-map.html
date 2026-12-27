@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Campus Map Preview · Fest Yuva Nirman</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/favicon-32x32.png" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="campus-map.css" />
+  </head>
+  <body>
+    <!-- Preview only. Do not add this page to the public menu until Shree confirms. -->
+    <div class="page">
+      <header class="header">
+        <div>
+          <p class="eyebrow">Fest Yuva Nirman · Preview</p>
+          <h1>Campus Map</h1>
+          <p class="subhead">Manashanti Kendra · 31 December 2026</p>
+        </div>
+        <a class="fest-link" href="index.html">Fest site</a>
+      </header>
+
+      <div class="layout">
+        <section class="map-panel">
+          <div id="map"></div>
+          <div class="map-actions">
+            <button id="locateBtn" type="button">Show my location</button>
+            <a
+              id="campusDirections"
+              href="https://www.google.com/maps/dir/?api=1&destination=18.76445,73.44185"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Directions to campus
+            </a>
+          </div>
+          <p id="locationNote" class="location-note" hidden></p>
+        </section>
+
+        <aside class="sidebar">
+          <div id="filters" class="filters"></div>
+          <article id="venueCard" class="venue-card"></article>
+          <div id="venueList" class="venue-list"></div>
+          <p class="address">
+            Manashanti Kendra, Old Mumbai-Pune Road, Near Varsoli Toll Plaza,
+            Lonavala. Poster Presentation venue will be added once the pin is
+            confirmed.
+          </p>
+        </aside>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="campus-map.js"></script>
+  </body>
+</html>
