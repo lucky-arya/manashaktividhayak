@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="campus-map.css" />
   </head>
   <body>
-    <!-- Preview only. Do not add this page to the public menu until Shree confirms. -->
     <nav>
       <div class="nav-container">
         <div class="logo-section">
@@ -50,15 +49,14 @@
     </nav>
 
     <div class="page">
-      <header class="map-title">
+      <header class="title-bar">
         <h2>Campus Map</h2>
       </header>
+      <div class="map-stage">
+        <div id="map"></div>
 
-      <div class="layout">
-        <section class="map-panel">
-          <div id="map"></div>
+        <div class="overlay-top">
           <div class="map-actions">
-            <button id="locateBtn" type="button">Show my location</button>
             <a
               id="campusDirections"
               href="https://www.google.com/maps/dir/?api=1&destination=18.76445,73.44185"
@@ -67,20 +65,21 @@
             >
               Directions to campus
             </a>
+            <button id="locateBtn" type="button">Show my location</button>
           </div>
-          <p id="locationNote" class="location-note" hidden></p>
-        </section>
-
-        <aside class="sidebar">
           <div id="filters" class="filters"></div>
-          <article id="venueCard" class="venue-card"></article>
-          <div id="venueList" class="venue-list"></div>
+          <p id="locationNote" class="location-note" hidden></p>
+          <p id="walkNote" class="walk-note" hidden></p>
+        </div>
+
+        <div class="overlay-bottom">
+          <div id="venueCards" class="venue-cards"></div>
           <p class="address">
             Manashanti Kendra, Old Mumbai-Pune Road, Near Varsoli Toll Plaza,
             Lonavala. Poster Presentation venue will be added once the pin is
             confirmed.
           </p>
-        </aside>
+        </div>
       </div>
     </div>
 

@@ -14,7 +14,7 @@ const venues = [
   {
     id: "event-registration",
     name: "Event Registration Table",
-    shortName: "Check-in",
+    shortName: "Registration",
     category: "registration",
     lat: 18.764289,
     lng: 73.441902,
@@ -30,7 +30,7 @@ const venues = [
   {
     id: "express-in-art",
     name: "Express in Art",
-    shortName: "Art",
+    shortName: "Art Zone",
     category: "competition",
     lat: 18.764145,
     lng: 73.44202,
@@ -137,7 +137,7 @@ const venues = [
   {
     id: "navras-stage",
     name: "Navaras Stage Show",
-    shortName: "Navaras",
+    shortName: "Stage Show",
     category: "show",
     lat: 18.764873,
     lng: 73.441658,
@@ -155,6 +155,11 @@ const state = {
   filter: "all",
   userLocation: null,
   locationStatus: "idle",
+  cardCollapsed: true,
+  walkStatus: "idle",
+  walkDistance: null,
+  walkMinutes: null,
+  pendingWalk: false,
 };
 
 const map = L.map("map", { zoomControl: false }).setView(
@@ -168,30 +173,67 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(map);
 
-L.control.zoom({ position: "bottomright" }).addTo(map);
+L.control.zoom({ position: "bottomleft" }).addTo(map);
 
 const venueMarkers = {};
 let userMarker = null;
 let accuracyCircle = null;
 let watchId = null;
 let hasCenteredOnUser = false;
+let routeLine = null;
+let routeRequestId = 0;
+let lastRouteOrigin = null;
+let cardScrollTimer = null;
+let ignoreCardScroll = false;
 
 venues.forEach((venue, index) => {
   const [offsetX, offsetY] = venue.pinOffset || [0, 0];
   const icon = L.divIcon({
     className: "venue-marker",
     html: `<div class="venue-pin-wrap" style="transform: translate(${offsetX}px, ${offsetY}px)"><button class="venue-pin" style="background:${venue.color}" aria-label="${venue.name}">${index + 1}</button><span class="venue-label">${venue.shortName}</span></div>`,
-    iconSize: [88, 54],
-    iconAnchor: [44, 17],
+    iconSize: [96, 54],
+    iconAnchor: [48, 17],
   });
   const marker = L.marker([venue.lat, venue.lng], { icon }).addTo(map);
   marker.on("click", () => selectVenue(venue.id));
   venueMarkers[venue.id] = marker;
 });
 
-map.fitBounds(
-  L.latLngBounds(venues.map((venue) => [venue.lat, venue.lng])).pad(0.28),
-);
+function overlayPadding() {
+  const mapBox = document.getElementById("map").getBoundingClientRect();
+  const topBox = document.querySelector(".overlay-top").getBoundingClientRect();
+  const bottomBox = document
+    .querySelector(".overlay-bottom")
+    .getBoundingClientRect();
+  return {
+    paddingTopLeft: [
+      24,
+      Math.max(24, Math.round(topBox.bottom - mapBox.top + 12)),
+    ],
+    paddingBottomRight: [
+      24,
+      Math.max(24, Math.round(mapBox.bottom - bottomBox.top + 12)),
+    ],
+  };
+}
+
+function fitCampus() {
+  map.fitBounds(
+    L.latLngBounds(venues.map((venue) => [venue.lat, venue.lng])),
+    overlayPadding(),
+  );
+}
+
+function focusVenue(venue) {
+  const zoom = Math.max(map.getZoom(), 18);
+  const point = map.project([venue.lat, venue.lng], zoom);
+  const padding = overlayPadding();
+  point.x += (padding.paddingBottomRight[0] - padding.paddingTopLeft[0]) / 2;
+  point.y += (padding.paddingBottomRight[1] - padding.paddingTopLeft[1]) / 2;
+  map.flyTo(map.unproject(point, zoom), zoom, { duration: 0.6 });
+}
+
+fitCampus();
 
 function visibleVenues() {
   if (state.filter === "all") return venues;
@@ -200,14 +242,6 @@ function visibleVenues() {
 
 function selectedVenue() {
   return venues.find((venue) => venue.id === state.selectedId) || venues[0];
-}
-
-function walkingUrl(venue) {
-  const destination = `${venue.lat},${venue.lng}`;
-  if (!state.userLocation) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=walking`;
-  }
-  return `https://www.google.com/maps/dir/?api=1&origin=${state.userLocation.lat},${state.userLocation.lng}&destination=${destination}&travelmode=walking`;
 }
 
 function distanceMeters(from, to) {
@@ -227,13 +261,109 @@ function formatDistance(meters) {
   return `${(meters / 1000).toFixed(1)} km`;
 }
 
-function selectVenue(id) {
+function formatWalkTime(seconds) {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return minutes === 1 ? "1 min walk" : `${minutes} min walk`;
+}
+
+function clearRoute() {
+  if (routeLine) {
+    map.removeLayer(routeLine);
+    routeLine = null;
+  }
+  state.walkStatus = "idle";
+  state.walkDistance = null;
+  state.walkMinutes = null;
+}
+
+function drawRoute(points, options = {}) {
+  if (routeLine) map.removeLayer(routeLine);
+  routeLine = L.polyline(points, {
+    color: "#2563EB",
+    weight: 5,
+    opacity: 0.9,
+    dashArray: options.dashed ? "8 10" : null,
+  }).addTo(map);
+}
+
+function fitRoute(points) {
+  map.fitBounds(L.latLngBounds(points), {
+    ...overlayPadding(),
+    maxZoom: 18,
+  });
+}
+
+async function fetchWalkingRoute(from, to) {
+  const url = `https://router.project-osrm.org/route/v1/foot/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Route request failed");
+  const data = await response.json();
+  const route = data.routes && data.routes[0];
+  if (!route) throw new Error("No walking route found");
+  return {
+    points: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+    distance: route.distance,
+    duration: route.duration,
+  };
+}
+
+async function showWalkingPath(options = {}) {
+  const venue = selectedVenue();
+  const shouldFit = options.fit !== false;
+
+  if (!state.userLocation) {
+    state.pendingWalk = true;
+    state.walkStatus = "need-location";
+    renderWalkUi();
+    locateUser();
+    return;
+  }
+
+  const requestId = ++routeRequestId;
+  if (shouldFit) {
+    state.walkStatus = "loading";
+    renderWalkUi();
+  }
+
+  const from = state.userLocation;
+  const to = { lat: venue.lat, lng: venue.lng };
+  lastRouteOrigin = { lat: from.lat, lng: from.lng };
+
+  try {
+    const route = await fetchWalkingRoute(from, to);
+    if (requestId !== routeRequestId) return;
+    drawRoute(route.points);
+    if (shouldFit) fitRoute(route.points);
+    state.walkStatus = "ready";
+    state.walkDistance = route.distance;
+    state.walkMinutes = route.duration;
+  } catch (error) {
+    if (requestId !== routeRequestId) return;
+    const fallback = [
+      [from.lat, from.lng],
+      [to.lat, to.lng],
+    ];
+    drawRoute(fallback, { dashed: true });
+    if (shouldFit) fitRoute(fallback);
+    state.walkStatus = "fallback";
+    state.walkDistance = distanceMeters(from, to);
+    state.walkMinutes = (state.walkDistance / 80) * 60;
+  }
+
+  renderWalkUi();
+  renderCards({ keepScroll: true });
+}
+
+function selectVenue(id, options = {}) {
   state.selectedId = id;
   const venue = selectedVenue();
-  map.flyTo([venue.lat, venue.lng], Math.max(map.getZoom(), 18), {
-    duration: 0.6,
-  });
-  render();
+  focusVenue(venue);
+  if (state.walkStatus === "ready" || state.walkStatus === "fallback") {
+    showWalkingPath();
+  } else {
+    render({ keepScroll: options.fromScroll });
+  }
+  if (!options.fromScroll) scrollSelectedCardIntoView();
 }
 
 function renderFilters() {
@@ -246,45 +376,95 @@ function renderFilters() {
     .join("");
 }
 
-function renderCard() {
-  const venue = selectedVenue();
-  const distance = state.userLocation
-    ? formatDistance(distanceMeters(state.userLocation, venue))
-    : null;
-  const away =
-    state.userLocation &&
-    distanceMeters(state.userLocation, CAMPUS_CENTER) > 1500;
-
-  document.getElementById("venueCard").innerHTML = `
-    <p class="venue-kicker">${venue.floor || CATEGORY_LABELS[venue.category]}</p>
-    <h2>${venue.name}</h2>
-    ${venue.timing ? `<p class="venue-timing">${venue.timing}</p>` : ""}
-    <p class="venue-summary">${venue.summary}</p>
-    ${
-      distance
-        ? `<p class="distance">About ${distance} from you${away ? " · you are still away from campus" : ""}</p>`
-        : ""
-    }
-    <ul>${venue.details.map((detail) => `<li>${detail}</li>`).join("")}</ul>
-    <a class="walk-link" href="${walkingUrl(venue)}" target="_blank" rel="noreferrer">Walk to this venue</a>
-  `;
+function walkLabelFor(venue) {
+  if (venue.id !== state.selectedId) return "Show walking path";
+  if (state.walkStatus === "loading") return "Finding walking path...";
+  if (state.walkStatus === "ready" || state.walkStatus === "fallback") {
+    return "Update walking path";
+  }
+  return "Show walking path";
 }
 
-function renderList() {
-  document.getElementById("venueList").innerHTML = visibleVenues()
+function renderCards(options = {}) {
+  const scroller = document.getElementById("venueCards");
+  const previousScroll = scroller.scrollLeft;
+
+  scroller.innerHTML = visibleVenues()
     .map((venue) => {
-      const index = venues.findIndex((item) => item.id === venue.id) + 1;
+      const selected = venue.id === state.selectedId;
+      const distance = state.userLocation
+        ? formatDistance(distanceMeters(state.userLocation, venue))
+        : null;
+      const away =
+        state.userLocation &&
+        distanceMeters(state.userLocation, CAMPUS_CENTER) > 1500;
+
       return `
-        <button type="button" class="venue-item ${state.selectedId === venue.id ? "is-selected" : ""}" data-venue="${venue.id}">
-          <span class="venue-number" style="background:${venue.color}">${index}</span>
-          <span>
-            <strong>${venue.name}</strong>
-            <span class="venue-meta">${venue.timing ? `${venue.timing} · ` : ""}${venue.floor ? `${venue.floor} · ` : ""}${venue.summary}</span>
-          </span>
-        </button>
+        <article class="venue-card ${selected ? "is-selected" : ""} ${state.cardCollapsed ? "is-collapsed" : ""}" data-venue="${venue.id}">
+          <div class="card-head">
+            <div>
+              <p class="venue-kicker">${venue.floor || CATEGORY_LABELS[venue.category]}</p>
+              <h2>${venue.name}</h2>
+            </div>
+            <button class="card-toggle" type="button" data-toggle-card>
+              ${state.cardCollapsed ? "Details" : "Hide"}
+            </button>
+          </div>
+          ${
+            selected && state.walkDistance
+              ? `<p class="walk-meta">${formatDistance(state.walkDistance)} · ${formatWalkTime(state.walkMinutes)}</p>`
+              : ""
+          }
+          <div class="card-body">
+            ${venue.timing ? `<p class="venue-timing">${venue.timing}</p>` : ""}
+            <p class="venue-summary">${venue.summary}</p>
+            ${
+              distance
+                ? `<p class="distance">About ${distance} from you${away ? " · you are still away from campus" : ""}</p>`
+                : ""
+            }
+            <ul>${venue.details.map((detail) => `<li>${detail}</li>`).join("")}</ul>
+          </div>
+          <button class="walk-link" type="button" data-walk>${walkLabelFor(venue)}</button>
+        </article>
       `;
     })
     .join("");
+
+  if (options.keepScroll) {
+    scroller.scrollLeft = previousScroll;
+  } else {
+    scrollSelectedCardIntoView();
+  }
+}
+
+function scrollSelectedCardIntoView() {
+  const scroller = document.getElementById("venueCards");
+  const card = scroller.querySelector(
+    `.venue-card[data-venue="${state.selectedId}"]`,
+  );
+  if (!card) return;
+  ignoreCardScroll = true;
+  scroller.scrollTo({ left: card.offsetLeft - 2, behavior: "smooth" });
+  window.setTimeout(() => {
+    ignoreCardScroll = false;
+  }, 400);
+}
+
+function selectCardFromScroll() {
+  const scroller = document.getElementById("venueCards");
+  const cards = [...scroller.querySelectorAll(".venue-card")];
+  if (!cards.length) return;
+
+  const closest = cards.reduce((best, card) => {
+    const bestDistance = Math.abs(best.offsetLeft - scroller.scrollLeft);
+    const cardDistance = Math.abs(card.offsetLeft - scroller.scrollLeft);
+    return cardDistance < bestDistance ? card : best;
+  });
+
+  if (closest.dataset.venue !== state.selectedId) {
+    selectVenue(closest.dataset.venue, { fromScroll: true });
+  }
 }
 
 function renderMarkers() {
@@ -311,7 +491,7 @@ function renderLocationUi() {
   if (state.locationStatus === "denied") {
     note.hidden = false;
     note.textContent =
-      "Location permission is off. Turn it on in the browser to see the You are here pin.";
+      "Location permission is off. Turn it on in the browser to see the You are here pin and walking path.";
   } else if (state.locationStatus === "unavailable") {
     note.hidden = false;
     note.textContent =
@@ -321,16 +501,37 @@ function renderLocationUi() {
   }
 }
 
-function render() {
+function renderWalkUi() {
+  const note = document.getElementById("walkNote");
+  if (state.walkStatus === "need-location") {
+    note.hidden = false;
+    note.textContent =
+      "Allow location so the walking path can be drawn on this map.";
+  } else if (state.walkStatus === "loading") {
+    note.hidden = false;
+    note.textContent = "Drawing the walking path on the map...";
+  } else if (state.walkStatus === "ready") {
+    note.hidden = false;
+    note.textContent = "Follow the blue walking path on this map.";
+  } else if (state.walkStatus === "fallback") {
+    note.hidden = false;
+    note.textContent =
+      "A direct walking line is shown because the path service is unavailable.";
+  } else {
+    note.hidden = true;
+  }
+}
+
+function render(options = {}) {
   const visible = visibleVenues();
   if (!visible.some((venue) => venue.id === state.selectedId) && visible[0]) {
     state.selectedId = visible[0].id;
   }
   renderFilters();
-  renderCard();
-  renderList();
+  renderCards(options);
   renderMarkers();
   renderLocationUi();
+  renderWalkUi();
 }
 
 function drawUser() {
@@ -385,8 +586,22 @@ function locateUser() {
       };
       state.locationStatus = "ready";
       drawUser();
-      renderCard();
+      renderCards({ keepScroll: true });
       renderLocationUi();
+      if (state.pendingWalk) {
+        state.pendingWalk = false;
+        showWalkingPath();
+        return;
+      }
+      const pathIsShowing =
+        state.walkStatus === "ready" || state.walkStatus === "fallback";
+      const movedEnough =
+        lastRouteOrigin &&
+        distanceMeters(lastRouteOrigin, state.userLocation) > 8;
+      if (pathIsShowing && movedEnough) {
+        showWalkingPath({ fit: false });
+        return;
+      }
       if (!hasCenteredOnUser) {
         hasCenteredOnUser = true;
         map.flyTo([state.userLocation.lat, state.userLocation.lng], 18, {
@@ -397,7 +612,9 @@ function locateUser() {
     (error) => {
       state.locationStatus =
         error.code === error.PERMISSION_DENIED ? "denied" : "unavailable";
+      state.pendingWalk = false;
       renderLocationUi();
+      renderWalkUi();
     },
     { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 },
   );
@@ -412,16 +629,49 @@ document.getElementById("filters").addEventListener("click", (event) => {
   render();
 });
 
-document.getElementById("venueList").addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-venue]");
-  if (!button) return;
-  selectVenue(button.dataset.venue);
+document.getElementById("venueCards").addEventListener("click", (event) => {
+  const card = event.target.closest(".venue-card");
+  if (!card) return;
+
+  if (event.target.closest("[data-toggle-card]")) {
+    state.cardCollapsed = !state.cardCollapsed;
+    renderCards({ keepScroll: true });
+    return;
+  }
+
+  if (event.target.closest("[data-walk]")) {
+    if (card.dataset.venue !== state.selectedId) {
+      state.selectedId = card.dataset.venue;
+      focusVenue(selectedVenue());
+      renderMarkers();
+    }
+    showWalkingPath();
+    return;
+  }
+
+  if (card.dataset.venue !== state.selectedId) {
+    selectVenue(card.dataset.venue);
+  }
+});
+
+document.getElementById("venueCards").addEventListener("scroll", () => {
+  if (ignoreCardScroll) return;
+  window.clearTimeout(cardScrollTimer);
+  cardScrollTimer = window.setTimeout(selectCardFromScroll, 90);
 });
 
 document.getElementById("mobileMenuBtn").addEventListener("click", () => {
   document.getElementById("mobileMenu").classList.toggle("active");
 });
 
-window.addEventListener("resize", () => map.invalidateSize());
+window.addEventListener("resize", () => {
+  map.invalidateSize();
+  renderCards({ keepScroll: true });
+  fitCampus();
+});
+
 render();
-requestAnimationFrame(() => map.invalidateSize());
+requestAnimationFrame(() => {
+  map.invalidateSize();
+  fitCampus();
+});
