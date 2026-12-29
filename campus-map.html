@@ -68,8 +68,14 @@
             <button id="locateBtn" type="button">Show my location</button>
           </div>
           <div id="filters" class="filters"></div>
-          <p id="locationNote" class="location-note" hidden></p>
-          <p id="walkNote" class="walk-note" hidden></p>
+          <div id="locationNote" class="location-note" hidden>
+            <span class="note-text"></span>
+            <button class="note-close" type="button" data-close-note="location" aria-label="Close location message">×</button>
+          </div>
+          <div id="walkNote" class="walk-note" hidden>
+            <span class="note-text"></span>
+            <button class="note-close" type="button" data-close-note="walk" aria-label="Close walking message">×</button>
+          </div>
         </div>
 
         <div class="overlay-bottom">

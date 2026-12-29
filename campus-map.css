@@ -238,12 +238,39 @@ p {
 
 .location-note,
 .walk-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   background: rgb(255 255 255 / 0.95);
   border: 2px solid #1f1633;
   border-radius: 16px;
   padding: 10px 12px;
   font-size: 14px;
   box-shadow: 3px 3px 0 #1f1633;
+}
+
+.location-note[hidden],
+.walk-note[hidden] {
+  display: none;
+}
+
+.note-text {
+  flex: 1;
+}
+
+.note-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #1f1633;
+  border-radius: 999px;
+  background: white;
+  color: #1f1633;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .walk-note {
