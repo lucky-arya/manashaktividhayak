@@ -150,6 +150,33 @@ const venues = [
   },
 ];
 
+const CAMPUS_WALK_SPINE = [
+  { lat: 18.76412, lng: 73.44218 },
+  { lat: 18.764238, lng: 73.442134 },
+  { lat: 18.76435, lng: 73.442075 },
+  { lat: 18.7644615, lng: 73.442016 },
+  { lat: 18.764543, lng: 73.441871 },
+  { lat: 18.7646241, lng: 73.441726 },
+  { lat: 18.764619, lng: 73.441584 },
+  { lat: 18.7646139, lng: 73.441442 },
+];
+
+const CAMPUS_WALK_SPURS = [
+  [
+    { lat: 18.7646241, lng: 73.441726 },
+    { lat: 18.76474, lng: 73.44169 },
+    { lat: 18.764873, lng: 73.441658 },
+  ],
+  [
+    { lat: 18.76435, lng: 73.442075 },
+    { lat: 18.764393, lng: 73.442277 },
+  ],
+  [
+    { lat: 18.7644615, lng: 73.442016 },
+    { lat: 18.764513, lng: 73.442175 },
+  ],
+];
+
 const state = {
   selectedId: venues[0].id,
   filter: "all",
@@ -160,6 +187,11 @@ const state = {
   walkDistance: null,
   walkMinutes: null,
   pendingWalk: false,
+  gpsSamples: [],
+  locationNoteDismissed: false,
+  walkNoteDismissed: false,
+  lastLocationNote: "",
+  lastWalkNote: "",
 };
 
 const map = L.map("map", { zoomControl: false }).setView(
@@ -181,10 +213,12 @@ let accuracyCircle = null;
 let watchId = null;
 let hasCenteredOnUser = false;
 let routeLine = null;
+let routeCasing = null;
 let routeRequestId = 0;
 let lastRouteOrigin = null;
 let cardScrollTimer = null;
 let ignoreCardScroll = false;
+let gpsSettleTimer = null;
 
 venues.forEach((venue, index) => {
   const [offsetX, offsetY] = venue.pinOffset || [0, 0];
@@ -271,6 +305,10 @@ function clearRoute() {
     map.removeLayer(routeLine);
     routeLine = null;
   }
+  if (routeCasing) {
+    map.removeLayer(routeCasing);
+    routeCasing = null;
+  }
   state.walkStatus = "idle";
   state.walkDistance = null;
   state.walkMinutes = null;
@@ -278,12 +316,174 @@ function clearRoute() {
 
 function drawRoute(points, options = {}) {
   if (routeLine) map.removeLayer(routeLine);
+  if (routeCasing) map.removeLayer(routeCasing);
+  routeCasing = L.polyline(points, {
+    color: "#ffffff",
+    weight: 9,
+    opacity: 0.95,
+    lineCap: "round",
+    lineJoin: "round",
+  }).addTo(map);
   routeLine = L.polyline(points, {
-    color: "#2563EB",
+    color: "#1A73E8",
     weight: 5,
-    opacity: 0.9,
+    opacity: 0.95,
+    lineCap: "round",
+    lineJoin: "round",
     dashArray: options.dashed ? "8 10" : null,
   }).addTo(map);
+}
+
+function toXY(point) {
+  const latScale = 111320;
+  const lngScale = 111320 * Math.cos((point.lat * Math.PI) / 180);
+  return { x: point.lng * lngScale, y: point.lat * latScale };
+}
+
+function fromXY(point) {
+  const latScale = 111320;
+  const lat = point.y / latScale;
+  const lngScale = 111320 * Math.cos((lat * Math.PI) / 180);
+  return { lat, lng: point.x / lngScale };
+}
+
+function nearestPointOnSegment(point, start, end) {
+  const p = toXY(point);
+  const a = toXY(start);
+  const b = toXY(end);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq));
+  return fromXY({ x: a.x + dx * t, y: a.y + dy * t });
+}
+
+function campusWalkways() {
+  return [CAMPUS_WALK_SPINE, ...CAMPUS_WALK_SPURS];
+}
+
+function snapToCampusPath(point) {
+  let best = null;
+  campusWalkways().forEach((line) => {
+    for (let i = 0; i < line.length - 1; i += 1) {
+      const snapped = nearestPointOnSegment(point, line[i], line[i + 1]);
+      const distance = distanceMeters(point, snapped);
+      if (!best || distance < best.distance) {
+        best = { point: snapped, distance, line, index: i };
+      }
+    }
+  });
+  return best;
+}
+
+function pathLength(points) {
+  return points.slice(1).reduce((sum, point, index) => {
+    return sum + distanceMeters(points[index], point);
+  }, 0);
+}
+
+function nodeKey(point) {
+  return `${point.lat.toFixed(6)},${point.lng.toFixed(6)}`;
+}
+
+function addGraphEdge(graph, from, to) {
+  const fromKey = nodeKey(from);
+  const toKey = nodeKey(to);
+  if (!graph[fromKey]) graph[fromKey] = { point: from, edges: [] };
+  if (!graph[toKey]) graph[toKey] = { point: to, edges: [] };
+  const distance = distanceMeters(from, to);
+  graph[fromKey].edges.push({ key: toKey, distance });
+  graph[toKey].edges.push({ key: fromKey, distance });
+}
+
+function campusRoute(from, to) {
+  const start = snapToCampusPath(from);
+  const end = snapToCampusPath(to);
+  if (!start || !end) return null;
+
+  const graph = {};
+  campusWalkways().forEach((line) => {
+    for (let i = 0; i < line.length - 1; i += 1) {
+      addGraphEdge(graph, line[i], line[i + 1]);
+    }
+  });
+
+  addGraphEdge(graph, start.point, start.line[start.index]);
+  addGraphEdge(graph, start.point, start.line[start.index + 1]);
+  addGraphEdge(graph, end.point, end.line[end.index]);
+  addGraphEdge(graph, end.point, end.line[end.index + 1]);
+  addGraphEdge(graph, from, start.point);
+  addGraphEdge(graph, to, end.point);
+
+  const startKey = nodeKey(from);
+  const endKey = nodeKey(to);
+  const distances = { [startKey]: 0 };
+  const previous = {};
+  const open = new Set([startKey]);
+
+  while (open.size) {
+    let current = null;
+    open.forEach((key) => {
+      if (current === null || distances[key] < distances[current]) current = key;
+    });
+    open.delete(current);
+    if (current === endKey) break;
+
+    (graph[current]?.edges || []).forEach((edge) => {
+      const nextDistance = distances[current] + edge.distance;
+      if (distances[edge.key] === undefined || nextDistance < distances[edge.key]) {
+        distances[edge.key] = nextDistance;
+        previous[edge.key] = current;
+        open.add(edge.key);
+      }
+    });
+  }
+
+  if (distances[endKey] === undefined) return null;
+
+  const points = [];
+  let cursor = endKey;
+  while (cursor) {
+    points.push(graph[cursor].point);
+    cursor = previous[cursor];
+  }
+  points.reverse();
+
+  return {
+    points: points.map((point) => [point.lat, point.lng]),
+    distance: distances[endKey],
+  };
+}
+
+function smoothLocation(sample) {
+  state.gpsSamples.push(sample);
+  state.gpsSamples = state.gpsSamples
+    .filter((item) => Date.now() - item.time < 12000)
+    .slice(-8);
+
+  const usable = state.gpsSamples.filter(
+    (item) => item.accuracy <= Math.max(sample.accuracy * 1.6, 25),
+  );
+  const pool = usable.length ? usable : state.gpsSamples;
+  const bestAccuracy = Math.min(...pool.map((item) => item.accuracy));
+  const tight = pool.filter((item) => item.accuracy <= bestAccuracy + 8);
+
+  let weightSum = 0;
+  let lat = 0;
+  let lng = 0;
+  tight.forEach((item) => {
+    const weight = 1 / Math.max(item.accuracy, 4) ** 2;
+    weightSum += weight;
+    lat += item.lat * weight;
+    lng += item.lng * weight;
+  });
+
+  return {
+    lat: lat / weightSum,
+    lng: lng / weightSum,
+    accuracy: bestAccuracy,
+    heading: sample.heading,
+  };
 }
 
 function fitRoute(points) {
@@ -310,6 +510,7 @@ async function fetchWalkingRoute(from, to) {
 async function showWalkingPath(options = {}) {
   const venue = selectedVenue();
   const shouldFit = options.fit !== false;
+  if (shouldFit) state.walkNoteDismissed = false;
 
   if (!state.userLocation) {
     state.pendingWalk = true;
@@ -328,26 +529,40 @@ async function showWalkingPath(options = {}) {
   const from = state.userLocation;
   const to = { lat: venue.lat, lng: venue.lng };
   lastRouteOrigin = { lat: from.lat, lng: from.lng };
+  const onCampus = distanceMeters(from, CAMPUS_CENTER) < 450;
 
   try {
-    const route = await fetchWalkingRoute(from, to);
+    const route = onCampus
+      ? campusRoute(from, to)
+      : await fetchWalkingRoute(from, to);
     if (requestId !== routeRequestId) return;
-    drawRoute(route.points);
-    if (shouldFit) fitRoute(route.points);
+    if (!route) throw new Error("No walking route found");
+    const points = route.points;
+    drawRoute(points);
+    if (shouldFit) fitRoute(points);
     state.walkStatus = "ready";
     state.walkDistance = route.distance;
-    state.walkMinutes = route.duration;
+    state.walkMinutes = route.duration || (route.distance / 1.25);
   } catch (error) {
     if (requestId !== routeRequestId) return;
-    const fallback = [
-      [from.lat, from.lng],
-      [to.lat, to.lng],
-    ];
-    drawRoute(fallback, { dashed: true });
-    if (shouldFit) fitRoute(fallback);
-    state.walkStatus = "fallback";
-    state.walkDistance = distanceMeters(from, to);
-    state.walkMinutes = (state.walkDistance / 80) * 60;
+    const fallback = campusRoute(from, to);
+    if (fallback) {
+      drawRoute(fallback.points);
+      if (shouldFit) fitRoute(fallback.points);
+      state.walkStatus = "ready";
+      state.walkDistance = fallback.distance;
+      state.walkMinutes = fallback.distance / 1.25;
+    } else {
+      const straight = [
+        [from.lat, from.lng],
+        [to.lat, to.lng],
+      ];
+      drawRoute(straight, { dashed: true });
+      if (shouldFit) fitRoute(straight);
+      state.walkStatus = "fallback";
+      state.walkDistance = distanceMeters(from, to);
+      state.walkMinutes = state.walkDistance / 1.25;
+    }
   }
 
   renderWalkUi();
@@ -478,6 +693,16 @@ function renderMarkers() {
   });
 }
 
+function setNote(note, message, dismissed) {
+  const text = note.querySelector(".note-text");
+  if (!message || dismissed) {
+    note.hidden = true;
+    return;
+  }
+  text.textContent = message;
+  note.hidden = false;
+}
+
 function renderLocationUi() {
   const button = document.getElementById("locateBtn");
   const note = document.getElementById("locationNote");
@@ -488,38 +713,43 @@ function renderLocationUi() {
         ? "You are here"
         : "Show my location";
 
+  let message = "";
   if (state.locationStatus === "denied") {
-    note.hidden = false;
-    note.textContent =
+    message =
       "Location permission is off. Turn it on in the browser to see the You are here pin and walking path.";
   } else if (state.locationStatus === "unavailable") {
-    note.hidden = false;
-    note.textContent =
+    message =
       "This phone could not share location right now. You can still tap any venue pin.";
-  } else {
-    note.hidden = true;
   }
+  if (message !== state.lastLocationNote) {
+    state.locationNoteDismissed = false;
+    state.lastLocationNote = message;
+  }
+  setNote(note, message, state.locationNoteDismissed);
 }
 
 function renderWalkUi() {
   const note = document.getElementById("walkNote");
+  let message = "";
   if (state.walkStatus === "need-location") {
-    note.hidden = false;
-    note.textContent =
-      "Allow location so the walking path can be drawn on this map.";
+    message =
+      "Allow location and hold still for a moment so the walking path can lock on.";
   } else if (state.walkStatus === "loading") {
-    note.hidden = false;
-    note.textContent = "Drawing the walking path on the map...";
+    message = "Drawing the walking path on the map...";
   } else if (state.walkStatus === "ready") {
-    note.hidden = false;
-    note.textContent = "Follow the blue walking path on this map.";
+    const accuracy = state.userLocation
+      ? ` GPS accuracy about ${Math.round(state.userLocation.accuracy)} m.`
+      : "";
+    message = `Follow the blue walking path on this map.${accuracy}`;
   } else if (state.walkStatus === "fallback") {
-    note.hidden = false;
-    note.textContent =
+    message =
       "A direct walking line is shown because the path service is unavailable.";
-  } else {
-    note.hidden = true;
   }
+  if (message !== state.lastWalkNote) {
+    state.walkNoteDismissed = false;
+    state.lastWalkNote = message;
+  }
+  setNote(note, message, state.walkNoteDismissed);
 }
 
 function render(options = {}) {
@@ -565,6 +795,7 @@ function drawUser() {
 }
 
 function locateUser() {
+  state.locationNoteDismissed = false;
   if (!navigator.geolocation) {
     state.locationStatus = "unavailable";
     renderLocationUi();
@@ -579,16 +810,42 @@ function locateUser() {
 
   watchId = navigator.geolocation.watchPosition(
     (position) => {
-      state.userLocation = {
+      const sample = {
         lat: position.coords.latitude,
         lng: position.coords.longitude,
-        accuracy: position.coords.accuracy,
+        accuracy: position.coords.accuracy || 25,
+        heading: position.coords.heading,
+        time: Date.now(),
       };
+
+      if (
+        state.userLocation &&
+        sample.accuracy > 45 &&
+        sample.accuracy > state.userLocation.accuracy * 1.8
+      ) {
+        return;
+      }
+
+      state.userLocation = smoothLocation(sample);
       state.locationStatus = "ready";
       drawUser();
       renderCards({ keepScroll: true });
       renderLocationUi();
+
+      const gpsReady = state.userLocation.accuracy <= 28 || state.gpsSamples.length >= 4;
       if (state.pendingWalk) {
+        if (!gpsReady) {
+          state.walkStatus = "need-location";
+          renderWalkUi();
+          window.clearTimeout(gpsSettleTimer);
+          gpsSettleTimer = window.setTimeout(() => {
+            if (state.pendingWalk && state.userLocation) {
+              state.pendingWalk = false;
+              showWalkingPath();
+            }
+          }, 3500);
+          return;
+        }
         state.pendingWalk = false;
         showWalkingPath();
         return;
@@ -597,14 +854,14 @@ function locateUser() {
         state.walkStatus === "ready" || state.walkStatus === "fallback";
       const movedEnough =
         lastRouteOrigin &&
-        distanceMeters(lastRouteOrigin, state.userLocation) > 8;
+        distanceMeters(lastRouteOrigin, state.userLocation) > 4;
       if (pathIsShowing && movedEnough) {
         showWalkingPath({ fit: false });
         return;
       }
       if (!hasCenteredOnUser) {
         hasCenteredOnUser = true;
-        map.flyTo([state.userLocation.lat, state.userLocation.lng], 18, {
+        map.flyTo([state.userLocation.lat, state.userLocation.lng], 19, {
           duration: 0.6,
         });
       }
@@ -616,11 +873,24 @@ function locateUser() {
       renderLocationUi();
       renderWalkUi();
     },
-    { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
   );
 }
 
 document.getElementById("locateBtn").addEventListener("click", locateUser);
+
+document.querySelector(".overlay-top").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-close-note]");
+  if (!button) return;
+  if (button.dataset.closeNote === "location") {
+    state.locationNoteDismissed = true;
+    renderLocationUi();
+  }
+  if (button.dataset.closeNote === "walk") {
+    state.walkNoteDismissed = true;
+    renderWalkUi();
+  }
+});
 
 document.getElementById("filters").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-filter]");
