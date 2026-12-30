@@ -155,9 +155,9 @@ const venues = [
     category: "registration",
     lat: 18.764459,
     lng: 73.441451,
-    summary: "Hackathon participants only. Collect a locker token and keep it safe.",
+    summary: "For Hackathon and Digital Poster Making. Collect a locker token and keep it safe.",
     details: [
-      "This locker room is only for hackathon participants, not for all visitors.",
+      "This locker room is for Hackathon and Digital Poster Making, both. It is not for all visitors.",
       "Take a locker token when you leave your laptop or bag.",
       "Save that token and keep it with you. You will need it to collect your items.",
       "Ask a volunteer here if you need help.",
