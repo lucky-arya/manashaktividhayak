@@ -25,11 +25,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 
   <style>
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
     body {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      height: 100%;
     }
 
     @font-face {
@@ -103,8 +108,10 @@
     #app {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow-y: auto;
       overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       background: #800020;
       color: #1e293b;
     }
@@ -591,73 +598,107 @@
     }
 
     .agree-checkbox-container {
+      position: sticky;
+      bottom: 12px;
+      z-index: 30;
       text-align: center;
       margin: 2rem 0;
-      padding: 1.5rem;
-      background: white;
-      border: 2px solid #1e293b;
-      border-radius: 0.5rem;
+      padding: 1.25rem;
+      background: #fff7d6;
+      border: 3px solid #1e293b;
+      border-radius: 1rem;
+      box-shadow: 6px 6px 0 #f97316;
     }
 
     .agree-checkbox-label {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.75rem;
+      gap: 0.85rem;
+      min-height: 48px;
       font-size: 1.1rem;
       cursor: pointer;
       color: #1e293b;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .agree-checkbox-label input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
       cursor: pointer;
+      accent-color: #f97316;
+    }
+
+    .agree-form-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 0.9rem;
+      border: 3px solid #1e293b;
+      border-radius: 9999px;
+      background: #f97316;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #1e293b;
     }
 
     .form-iframe-container {
       display: none;
       margin-top: 2rem;
+      padding: 2rem 1.5rem;
       border: 3px solid #1e293b;
       border-radius: 1rem;
-      overflow: hidden;
+      background: #fff;
       box-shadow: 8px 8px 0px #ec4899;
       position: relative;
       width: 100%;
+      text-align: center;
     }
 
     .form-iframe-container.show {
       display: block;
     }
 
-    .form-iframe-container iframe {
-      width: 100%;
-      height: 1200px;
-      border: none;
-      display: block;
+    .form-open-title {
+      margin: 0 0 0.75rem;
+      color: #8b5cf6;
+      font-size: 1.6rem;
     }
 
-    /* Custom scrollbar for iframe container */
-    .form-iframe-container::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
+    .form-open-copy {
+      margin: 0 auto 1.25rem;
+      max-width: 36rem;
+      color: #1e293b;
+      font-size: 1.05rem;
+      line-height: 1.6;
     }
 
-    .form-iframe-container::-webkit-scrollbar-track {
-      background: linear-gradient(180deg, #fef3c7 0%, #e0e7ff 100%);
-      border-radius: 5px;
+    .form-open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0.9rem 2rem;
+      border: 3px solid #1e293b;
+      border-radius: 9999px;
+      background: #f97316;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      box-shadow: 4px 4px 0 #1e293b;
     }
 
-    .form-iframe-container::-webkit-scrollbar-thumb {
-      background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%);
-      border-radius: 5px;
-      border: 2px solid #ffffff;
-    }
-
-    .form-iframe-container::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(135deg, #ea580c 0%, #db2777 50%, #7c3aed 100%);
-      box-shadow: 0 0 6px rgba(139, 92, 246, 0.4);
+    .form-open-note {
+      margin: 1rem 0 0;
+      color: #64748b;
+      font-size: 0.95rem;
+      font-weight: 500;
     }
 
     /* Responsive iframe for mobile */
@@ -801,22 +842,20 @@
       .agree-checkbox-container {
         padding: 1rem;
         margin: 1.5rem 0;
+        bottom: 8px;
       }
 
       .agree-checkbox-label {
         font-size: 1rem;
         text-align: left;
+        justify-content: flex-start;
       }
 
       .form-iframe-container {
         border: 2px solid #1e293b;
         box-shadow: 4px 4px 0px #ec4899;
         margin-top: 1.5rem;
-      }
-
-      .form-iframe-container iframe {
-        height: 820px;
-        min-height: 75vh;
+        padding: 1.5rem 1rem;
       }
 
       /* Responsive Footer */
@@ -862,11 +901,6 @@
         border-radius: 0.75rem;
         margin-left: 0;
         margin-right: 0;
-      }
-
-      .form-iframe-container iframe {
-        height: 760px;
-        min-height: 75vh;
       }
 
       .registration-container {
@@ -1886,11 +1920,6 @@
             ">
           Participants can register for multiple events as Individual or team.
         </p>
-        <div style="text-align: center; margin-bottom: 2rem;">
-          <a href='https://drive.google.com/file/d/1bsGlccm2W0xWB1uCuK0JfRB14K204JMV/view?usp=sharing' target='_blank'
-            style='color: #f97316; background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%); padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block; border: 2px solid #f97316;'>Click
-            Here to See the Brochure </a>
-        </div>
         <div class="filter-buttons">
           <button class="filter-btn active" data-filter="all">All</button>
           <button class="filter-btn" data-filter="art">Express in Art</button>
@@ -2041,11 +2070,14 @@
         </div>
 
         <div class="agree-checkbox-container" id="agreecontainer">
-          <label class="agree-checkbox-label">
+          <label class="agree-checkbox-label" for="agreeCheckbox">
             <input type="checkbox" id="agreeCheckbox" />
             <span>I agree to the terms and conditions and general
               guidelines</span>
           </label>
+          <button type="button" class="agree-form-btn" id="agreeFormBtn">
+            I agree — show registration form
+          </button>
         </div>
 
         <div id="formPlaceholder" style="
@@ -2063,138 +2095,29 @@
                 font-weight: 600;
                 margin: 0;
               ">
-            📋 Google Form will appear here once you agree to terms and
+            Registration will open here once you agree to the terms and
             conditions
           </p>
         </div>
 
         <div class="form-iframe-container" id="formContainer">
-          <iframe id="googleFormIframe"
-            src="https://docs.google.com/forms/d/e/1FAIpQLSctIaJUB6v3auD3to3c-Jc1gCuvllruOoVTogYST-uXwQHJ8A/viewform?embedded=true"
-            frameborder="0" marginheight="0" marginwidth="0" onload="hideFormFallback()" onerror="showFormFallback()">
-            Loading…
-          </iframe>
-
-          <!-- Direct Link - Always Visible -->
-          <div style="
-                text-align: center;
-                padding: 1.5rem;
-                margin-top: 2rem;
-                background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%);
-                border-radius: 1rem;
-                border: 2px solid #8b5cf6;
-              ">
-            <a href="https://forms.gle/jwxksaAyRCweyYYj6" target="_blank" rel="noopener noreferrer" style="
-                  display: inline-block;
-                  background: linear-gradient(
-                    135deg,
-                    #8b5cf6 0%,
-                    #ec4899 100%
-                  );
-                  color: white;
-                  padding: 1rem 2.5rem;
-                  border-radius: 2rem;
-                  text-decoration: none;
-                  font-weight: 700;
-                  font-size: 1.15rem;
-                  transition: transform 0.3s ease;
-                  box-shadow: 4px 4px 0px #1e293b;
-                " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-              🔗 Open Form in New Tab
-            </a>
-            <p style="margin-top: 0.75rem; margin-bottom: 0; color: #64748b; font-size: 0.95rem; font-weight: 500;">
-              Prefer to fill the form in full screen? Click the button above
-            </p>
-          </div>
-
-          <!-- Fallback Option: Direct Link -->
-          <div id="formFallback" style="
-                display: none;
-                text-align: center;
-                padding: 2rem;
-                background: white;
-                border-radius: 0.5rem;
-              ">
-            <h3 style="color: #8b5cf6; margin-bottom: 1rem; font-size: 1.5rem">
-              Registration Form
-            </h3>
-            <p style="color: #1e293b; margin-bottom: 1.5rem">
-              If the embedded form doesn't load, please click the button below:
-            </p>
-
-            <div>
-              <a id="directFormLink" href="https://forms.gle/jwxksaAyRCweyYYj6" target="_blank"
-                rel="noopener noreferrer" style="
-                    display: inline-block;
-                    background: linear-gradient(
-                      135deg,
-                      #8b5cf6 0%,
-                      #ec4899 100%
-                    );
-                    color: white;
-                    padding: 1rem 2.5rem;
-                    border-radius: 2rem;
-                    text-decoration: none;
-                    font-weight: 700;
-                    font-size: 1.1rem;
-                    transition: transform 0.3s ease;
-                    box-shadow: 4px 4px 0px #1e293b;
-                  " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                🔗 Open Registration Form
-              </a>
-            </div>
-          </div>
+          <h3 class="form-open-title">Registration Form</h3>
+          <p class="form-open-copy">
+            Fill the form, pay the entry fee, and attach your payment
+            screenshot. Google will ask you to sign in so the screenshot can
+            be uploaded.
+          </p>
+          <a class="form-open-btn" href="https://forms.gle/jwxksaAyRCweyYYj6" target="_blank"
+            rel="noopener noreferrer">
+            Fill Registration Form
+          </a>
+          <p class="form-open-note">
+            The form opens in a new tab. Keep this page open if you need the
+            guidelines again.
+          </p>
         </div>
       </div>
     </section>
-
-    <script>
-      // Function to show fallback if iframe fails to load
-      function showFormFallback() {
-        const fallback = document.getElementById("formFallback");
-        if (fallback) {
-          fallback.style.display = "block";
-        }
-      }
-
-      // Function to hide fallback if iframe loads successfully
-      function hideFormFallback() {
-        const fallback = document.getElementById("formFallback");
-        if (fallback) {
-          fallback.style.display = "none";
-        }
-      }
-
-      // Check if iframe is loaded after 5 seconds timeout
-      setTimeout(function () {
-        const iframe = document.getElementById("googleFormIframe");
-        const formContainer = document.getElementById("formContainer");
-
-        if (
-          iframe &&
-          formContainer &&
-          formContainer.classList.contains("show")
-        ) {
-          try {
-            // Try to access iframe content (will fail for cross-origin)
-            const iframeDoc =
-              iframe.contentDocument || iframe.contentWindow.document;
-            if (!iframeDoc || iframeDoc.readyState !== "complete") {
-              showFormFallback();
-            }
-          } catch (e) {
-            // Cross-origin restriction - assume it's loaded if no error in src
-            if (
-              iframe.src.includes("INVALID_FORM_ID") ||
-              iframe.src.includes("YOUR_FORM_ID")
-            ) {
-              // Placeholder URL still present, show fallback
-              showFormFallback();
-            }
-          }
-        }
-      }, 5000);
-    </script>
 
     <!-- FAQ Section -->
     <section id="faq">
@@ -4548,10 +4471,7 @@
             // Scroll Events heading & cards cleanly into view below fixed navbar
             const problemsSection = document.getElementById("problems");
             if (problemsSection) {
-              problemsSection.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-              });
+              scrollPageTo(problemsSection);
             }
           }
           // ONLY open modal when a specific category filter is active
@@ -5228,55 +5148,110 @@ ${ps.customRulebookHTML ? ps.customRulebookHTML : `
       });
     }
 
+    function getPageScroller() {
+      const app = document.getElementById("app");
+      if (app && app.scrollHeight > app.clientHeight + 1) return app;
+      return document.scrollingElement || document.documentElement;
+    }
+
+    function scrollPageTo(target) {
+      if (!target) return;
+      const scroller = getPageScroller();
+      const nav = document.querySelector("nav");
+      const offset = (nav ? nav.getBoundingClientRect().height : 0) + 12;
+      const scrollerTop = scroller.getBoundingClientRect
+        ? scroller.getBoundingClientRect().top
+        : 0;
+      const top =
+        scroller.scrollTop +
+        (target.getBoundingClientRect().top - scrollerTop) -
+        offset;
+      scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+
+    function scrollToHash(hash) {
+      const id = (hash || "").replace("#", "");
+      if (!id) return;
+      scrollPageTo(document.getElementById(id));
+    }
+
+    function setFormVisible(isVisible) {
+      formPlaceholder.style.display = isVisible ? "none" : "block";
+      formContainer.classList.toggle("show", isVisible);
+      if (agreeFormBtn) {
+        agreeFormBtn.textContent = isVisible
+          ? "Registration is open below"
+          : "I agree — show registration form";
+      }
+      if (isVisible) {
+        setTimeout(() => scrollPageTo(formContainer), 120);
+      }
+    }
+
     // Handle agree checkbox to show/hide form
     const agreeCheckbox = document.getElementById("agreeCheckbox");
     const formContainer = document.getElementById("formContainer");
     const formPlaceholder = document.getElementById("formPlaceholder");
+    const agreeFormBtn = document.getElementById("agreeFormBtn");
 
-    agreeCheckbox.addEventListener("change", function () {
-      if (this.checked) {
-        formPlaceholder.style.display = "none";
-        formContainer.classList.add("show");
-        // Smooth scroll to form
-        setTimeout(() => {
-          formContainer.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }, 100);
-      } else {
-        formPlaceholder.style.display = "block";
-        formContainer.classList.remove("show");
-      }
-    });
+    function syncAgreementFromCheckbox() {
+      setFormVisible(Boolean(agreeCheckbox && agreeCheckbox.checked));
+    }
 
-    // Smooth scrolling
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener("click", function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute("href"));
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-          document.getElementById("mobileMenu").classList.remove("active");
-        }
+    if (agreeCheckbox) {
+      agreeCheckbox.addEventListener("change", syncAgreementFromCheckbox);
+      agreeCheckbox.addEventListener("input", syncAgreementFromCheckbox);
+      agreeCheckbox.addEventListener("click", function () {
+        setTimeout(syncAgreementFromCheckbox, 0);
       });
+    }
+
+    if (agreeFormBtn && agreeCheckbox) {
+      agreeFormBtn.addEventListener("click", function () {
+        agreeCheckbox.checked = true;
+        setFormVisible(true);
+      });
+    }
+
+    // Smooth scrolling inside #app. Hash links fail on some phones because
+    // the window is not the element that actually scrolls.
+    document.addEventListener("click", function (e) {
+      const anchor = e.target.closest('a[href^="#"]');
+      if (!anchor) return;
+      const target = document.querySelector(anchor.getAttribute("href"));
+      if (!target) return;
+      e.preventDefault();
+      scrollPageTo(target);
+      history.replaceState(null, "", anchor.getAttribute("href"));
+      const mobileMenu = document.getElementById("mobileMenu");
+      if (mobileMenu) mobileMenu.classList.remove("active");
     });
+
+    window.addEventListener("hashchange", function () {
+      scrollToHash(window.location.hash);
+    });
+
+    function restoreHashScroll() {
+      if (window.location.hash) scrollToHash(window.location.hash);
+    }
+
+    restoreHashScroll();
+    window.addEventListener("load", restoreHashScroll);
+    setTimeout(restoreHashScroll, 300);
 
     // CTA buttons
     document
       .getElementById("registerBtn")
       .addEventListener("click", function () {
-        document
-          .getElementById("guidelines")
-          .scrollIntoView({ behavior: "smooth" });
+        scrollPageTo(document.getElementById("guidelines"));
+        history.replaceState(null, "", "#guidelines");
       });
 
     document
       .getElementById("viewProblemsBtn")
       .addEventListener("click", function () {
-        document
-          .getElementById("problems")
-          .scrollIntoView({ behavior: "smooth" });
+        scrollPageTo(document.getElementById("problems"));
+        history.replaceState(null, "", "#problems");
       });
 
     // API Configuration - Auto-detect environment

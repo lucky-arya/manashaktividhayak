@@ -92,8 +92,8 @@ const venues = [
     name: "Hardware & STEAM Product Display",
     shortName: "Hardware",
     category: "competition",
-    lat: 18.764393,
-    lng: 73.442277,
+    lat: 18.764513,
+    lng: 73.442175,
     timing: "2:00 PM – 6:00 PM",
     summary: "Robotics Challenge showcase and STEAM product display.",
     details: [
@@ -108,8 +108,8 @@ const venues = [
     name: "Game Zone & Engagement Activities",
     shortName: "Game Zone",
     category: "activity",
-    lat: 18.764513,
-    lng: 73.442175,
+    lat: 18.764393,
+    lng: 73.442277,
     summary: "Open campus activities for participants and visitors.",
     details: [
       "Drop in for games and engagement activities during the fest.",
@@ -148,6 +148,22 @@ const venues = [
     ],
     color: "#DC2626",
   },
+  {
+    id: "laptop-locker",
+    name: "Laptop Locker Room",
+    shortName: "Locker",
+    category: "registration",
+    lat: 18.764459,
+    lng: 73.441451,
+    summary: "Hackathon participants only. Collect a locker token and keep it safe.",
+    details: [
+      "This locker room is only for hackathon participants, not for all visitors.",
+      "Take a locker token when you leave your laptop or bag.",
+      "Save that token and keep it with you. You will need it to collect your items.",
+      "Ask a volunteer here if you need help.",
+    ],
+    color: "#0F766E",
+  },
 ];
 
 const CAMPUS_WALK_SPINE = [
@@ -174,6 +190,10 @@ const CAMPUS_WALK_SPURS = [
   [
     { lat: 18.7644615, lng: 73.442016 },
     { lat: 18.764513, lng: 73.442175 },
+  ],
+  [
+    { lat: 18.7646139, lng: 73.441442 },
+    { lat: 18.764459, lng: 73.441451 },
   ],
 ];
 
