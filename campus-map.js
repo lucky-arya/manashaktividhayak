@@ -6,6 +6,7 @@ const CATEGORY_LABELS = {
   competition: "Competitions",
   show: "Shows",
   activity: "Activities",
+  transport: "Transport",
 };
 
 const HACKATHON_COLOR = "#2563EB";
@@ -164,6 +165,25 @@ const venues = [
     ],
     color: "#0F766E",
   },
+  {
+    id: "bus-ferry",
+    name: "Bus Ferry Pickup",
+    shortName: "Bus Ferry",
+    category: "transport",
+    lat: 18.751445,
+    lng: 73.407344,
+    offCampus: true,
+    timing: "31st Dec 2026 · Bus Stand & Railway Station → Manashakti",
+    summary: "Board the Manashakti bus ferry from the station pickup point.",
+    details: [
+      "Regular bus: 9:30 AM and 10:30 AM.",
+      "Fest Yuva Nirman bus: 12:00 PM to 2:00 PM.",
+      "From railway station: Exit from the Platform 1 side. You will find Manashakti boarding and directions to the bus there.",
+    ],
+    phone: "9762227104",
+    phoneDisplay: "97622 27104",
+    color: "#800020",
+  },
 ];
 
 const CAMPUS_WALK_SPINE = [
@@ -271,11 +291,19 @@ function overlayPadding() {
   };
 }
 
+function campusVenues() {
+  return venues.filter((venue) => !venue.offCampus);
+}
+
 function fitCampus() {
   map.fitBounds(
-    L.latLngBounds(venues.map((venue) => [venue.lat, venue.lng])),
+    L.latLngBounds(campusVenues().map((venue) => [venue.lat, venue.lng])),
     overlayPadding(),
   );
+}
+
+function directionsUrl(venue) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${venue.lat},${venue.lng}`;
 }
 
 function focusVenue(venue) {
@@ -284,7 +312,12 @@ function focusVenue(venue) {
   const padding = overlayPadding();
   point.x += (padding.paddingBottomRight[0] - padding.paddingTopLeft[0]) / 2;
   point.y += (padding.paddingBottomRight[1] - padding.paddingTopLeft[1]) / 2;
-  map.flyTo(map.unproject(point, zoom), zoom, { duration: 0.6 });
+  const target = map.unproject(point, zoom);
+  if (venue.offCampus) {
+    map.setView(target, zoom);
+    return;
+  }
+  map.flyTo(target, zoom, { duration: 0.6 });
 }
 
 fitCampus();
@@ -530,6 +563,12 @@ async function fetchWalkingRoute(from, to) {
 async function showWalkingPath(options = {}) {
   const venue = selectedVenue();
   const shouldFit = options.fit !== false;
+  if (venue.offCampus) {
+    clearRoute();
+    renderWalkUi();
+    renderCards({ keepScroll: true });
+    return;
+  }
   if (shouldFit) state.walkNoteDismissed = false;
 
   if (!state.userLocation) {
@@ -593,7 +632,11 @@ function selectVenue(id, options = {}) {
   state.selectedId = id;
   const venue = selectedVenue();
   focusVenue(venue);
-  if (state.walkStatus === "ready" || state.walkStatus === "fallback") {
+  if (venue.offCampus) {
+    clearRoute();
+    state.pendingWalk = false;
+    render({ keepScroll: options.fromScroll });
+  } else if (state.walkStatus === "ready" || state.walkStatus === "fallback") {
     showWalkingPath();
   } else {
     render({ keepScroll: options.fromScroll });
@@ -659,8 +702,17 @@ function renderCards(options = {}) {
                 : ""
             }
             <ul>${venue.details.map((detail) => `<li>${detail}</li>`).join("")}</ul>
+            ${
+              venue.phone
+                ? `<p class="venue-phone">For bus status, call <a href="tel:${venue.phone}">${venue.phoneDisplay}</a></p>`
+                : ""
+            }
           </div>
-          <button class="walk-link" type="button" data-walk>${walkLabelFor(venue)}</button>
+          ${
+            venue.offCampus
+              ? `<a class="walk-link" href="${directionsUrl(venue)}" target="_blank" rel="noreferrer">Directions to pickup</a>`
+              : `<button class="walk-link" type="button" data-walk>${walkLabelFor(venue)}</button>`
+          }
         </article>
       `;
     })
@@ -680,10 +732,11 @@ function scrollSelectedCardIntoView() {
   );
   if (!card) return;
   ignoreCardScroll = true;
-  scroller.scrollTo({ left: card.offsetLeft - 2, behavior: "smooth" });
+  scroller.scrollTo({ left: card.offsetLeft - 2, behavior: "auto" });
+  window.clearTimeout(cardScrollTimer);
   window.setTimeout(() => {
     ignoreCardScroll = false;
-  }, 400);
+  }, 120);
 }
 
 function selectCardFromScroll() {
@@ -691,11 +744,15 @@ function selectCardFromScroll() {
   const cards = [...scroller.querySelectorAll(".venue-card")];
   if (!cards.length) return;
 
-  const closest = cards.reduce((best, card) => {
-    const bestDistance = Math.abs(best.offsetLeft - scroller.scrollLeft);
-    const cardDistance = Math.abs(card.offsetLeft - scroller.scrollLeft);
-    return cardDistance < bestDistance ? card : best;
-  });
+  const atEnd =
+    scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 8;
+  const closest = atEnd
+    ? cards[cards.length - 1]
+    : cards.reduce((best, card) => {
+        const bestDistance = Math.abs(best.offsetLeft - scroller.scrollLeft);
+        const cardDistance = Math.abs(card.offsetLeft - scroller.scrollLeft);
+        return cardDistance < bestDistance ? card : best;
+      });
 
   if (closest.dataset.venue !== state.selectedId) {
     selectVenue(closest.dataset.venue, { fromScroll: true });
@@ -899,6 +956,14 @@ function locateUser() {
 
 document.getElementById("locateBtn").addEventListener("click", locateUser);
 
+document.getElementById("busFerryBtn").addEventListener("click", () => {
+  selectVenue("bus-ferry");
+});
+
+document.getElementById("showCampusBtn").addEventListener("click", () => {
+  fitCampus();
+});
+
 document.querySelector(".overlay-top").addEventListener("click", (event) => {
   const button = event.target.closest("[data-close-note]");
   if (!button) return;
@@ -917,6 +982,12 @@ document.getElementById("filters").addEventListener("click", (event) => {
   if (!button) return;
   state.filter = button.dataset.filter;
   render();
+  const venue = selectedVenue();
+  if (venue.offCampus) {
+    focusVenue(venue);
+  } else {
+    fitCampus();
+  }
 });
 
 document.getElementById("venueCards").addEventListener("click", (event) => {
@@ -957,6 +1028,10 @@ document.getElementById("mobileMenuBtn").addEventListener("click", () => {
 window.addEventListener("resize", () => {
   map.invalidateSize();
   renderCards({ keepScroll: true });
+  if (selectedVenue().offCampus) {
+    focusVenue(selectedVenue());
+    return;
+  }
   fitCampus();
 });
 
