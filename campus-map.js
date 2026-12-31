@@ -1028,6 +1028,10 @@ document.getElementById("mobileMenuBtn").addEventListener("click", () => {
 window.addEventListener("resize", () => {
   map.invalidateSize();
   renderCards({ keepScroll: true });
+  if (honorDeepLink && requestedVenue()) {
+    focusVenue(requestedVenue());
+    return;
+  }
   if (selectedVenue().offCampus) {
     focusVenue(selectedVenue());
     return;
@@ -1035,8 +1039,46 @@ window.addEventListener("resize", () => {
   fitCampus();
 });
 
-render();
-requestAnimationFrame(() => {
+let honorDeepLink = true;
+
+function requestedVenue() {
+  const requestedId =
+    new URLSearchParams(window.location.search).get("venue") ||
+    window.location.hash.replace("#", "");
+  return venues.find((venue) => venue.id === requestedId) || null;
+}
+
+function bootMap() {
   map.invalidateSize();
-  fitCampus();
+  if (honorDeepLink) {
+    const requested = requestedVenue();
+    if (requested) {
+      if (state.selectedId !== requested.id) {
+        selectVenue(requested.id);
+      } else {
+        focusVenue(requested);
+      }
+      return;
+    }
+  }
+  if (honorDeepLink) {
+    fitCampus();
+  }
+}
+
+render();
+bootMap();
+window.addEventListener("load", bootMap);
+[120, 400, 900].forEach((delay) => {
+  window.setTimeout(bootMap, delay);
 });
+window.setTimeout(() => {
+  honorDeepLink = false;
+}, 1100);
+document.addEventListener(
+  "click",
+  () => {
+    honorDeepLink = false;
+  },
+  { once: true },
+);

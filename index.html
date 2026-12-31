@@ -472,6 +472,61 @@
       color: #1e293b;
     }
 
+    .bus-pickup-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 3px solid #1e293b;
+      border-radius: 9999px;
+      background: #facc15;
+      color: #1e293b;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 3px 3px 0 #1e293b;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .bus-pickup-fab svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .bus-pickup-nav {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin: 0 0 0.65rem;
+      padding: 0.7rem 1rem;
+      border: 3px solid #1e293b;
+      border-radius: 9999px;
+      background: #facc15;
+      color: #1e293b;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 768px) {
+      .bus-pickup-fab {
+        display: none;
+      }
+
+      .bus-pickup-nav {
+        display: flex;
+      }
+    }
+
     /* Tooltip */
     .tooltip {
       position: fixed;
@@ -720,7 +775,7 @@
 
       .hero {
         min-height: auto;
-        padding: 5.5rem 1rem 3.5rem 1rem;
+        padding: 8.25rem 1rem 3.5rem 1rem;
       }
 
       .hero-content {
@@ -757,7 +812,7 @@
 
       section {
         padding: 3rem 1rem;
-        scroll-margin-top: 4.5rem;
+        scroll-margin-top: 7.5rem;
       }
 
       .section-text {
@@ -1661,6 +1716,7 @@
         <a href="campus-map.html">Campus Map</a>
         <a href="#contact">Contact Us</a>
       </div>
+      <a class="bus-pickup-nav" href="campus-map.html?venue=bus-ferry">Bus pickup</a>
     </nav>
     <!-- Hero Section -->
     <section id="home" class="hero">
@@ -5464,6 +5520,13 @@ ${ps.customRulebookHTML ? ps.customRulebookHTML : `
       }
     })();
   </script>
+  <a class="bus-pickup-fab" href="campus-map.html?venue=bus-ferry">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M8 17h.01M16 17h.01M4 11h16M6 11V7a2 2 0 012-2h8a2 2 0 012 2v4M5 17h14a1 1 0 001-1v-5H4v5a1 1 0 001 1z"></path>
+    </svg>
+    Bus pickup
+  </a>
 </body>
 
 </html>
